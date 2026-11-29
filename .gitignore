@@ -1,0 +1,29 @@
+# Dependencies & Build
+node_modules/
+web/node_modules/
+web/.next/
+web/out/
+web/tsconfig.tsbuildinfo
+*.tsbuildinfo
+
+# Environment & Secrets
+.env
+.env.*
+web/.env
+web/.env.local
+web/.env.*.local
+!web/.env.example
+
+# Uploaded runtime files
+web/public/uploads/*
+!web/public/uploads/.gitkeep
+
+# Raw Shopee Scrape / Temporary Reference Files at Root
+Produk Peby Motor Central _ Shopee Indonesia.html
+Produk Peby Motor Central _ Shopee Indonesia_files/
+id-11134210-*.webp
+
+# OS & Logs
+.DS_Store
+Thumbs.db
+npm-debug.log*

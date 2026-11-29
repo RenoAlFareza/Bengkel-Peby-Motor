@@ -1,0 +1,305 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  OWNER
+  ADMIN
+  MEKANIK
+}
+
+enum ServiceCatalogCategory {
+  MOTOR_CVT
+  MOBIL
+}
+
+enum StockMovementType {
+  ADJUST_IN
+  ADJUST_OUT
+  POS_SALE
+  SERVICE_USE
+  SERVICE_RETURN
+}
+
+enum PaymentMethod {
+  TUNAI
+  QRIS
+  TRANSFER
+}
+
+enum ServiceStatus {
+  ANTREAN
+  INSPEKSI
+  DIKERJAKAN
+  QC
+  SIAP_DIAMBIL
+}
+
+model Branch {
+  id             String   @id @default(cuid())
+  code           String   @unique
+  name           String
+  address        String
+  contact        String
+  branchType     String
+  openHours      String
+  whatsappNumber String
+  monthlyTarget  Int
+  badgeColor     String
+  imageUrl       String?
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  users           User[]
+  branchStocks    BranchStock[]
+  stockMovements  StockMovement[]
+  posTransactions PosTransaction[]
+  serviceOrders   ServiceOrder[]
+
+  @@map("branches")
+}
+
+model User {
+  id             String   @id @default(cuid())
+  employeeCode   String   @unique
+  fullName       String
+  username       String   @unique
+  passwordHash   String
+  role           Role
+  branchId       String?
+  shiftLabel     String
+  specialization String?
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+
+  branch              Branch?            @relation(fields: [branchId], references: [id])
+  stockMovements      StockMovement[]
+  priceHistories      PriceHistory[]
+  posTransactions     PosTransaction[]
+  registeredServices  ServiceOrder[]     @relation("RegisteredServices")
+  mechanicServices    ServiceOrder[]     @relation("MechanicServices")
+  serviceStatusLogs   ServiceStatusLog[]
+
+  @@map("users")
+}
+
+model Customer {
+  id        String   @id @default(cuid())
+  name      String
+  phone     String
+  createdAt DateTime @default(now())
+
+  motors Motor[]
+
+  @@map("customers")
+}
+
+model Motor {
+  id          String   @id @default(cuid())
+  customerId  String
+  plateNumber String   @unique
+  vehicleType String
+  createdAt   DateTime @default(now())
+
+  customer      Customer       @relation(fields: [customerId], references: [id])
+  serviceOrders ServiceOrder[]
+
+  @@index([plateNumber])
+  @@map("motors")
+}
+
+model ServiceCatalog {
+  id                String                 @id @default(cuid())
+  category          ServiceCatalogCategory
+  title             String
+  description       String
+  estimatedDuration String
+  priceLabel        String
+  iconName          String
+  sortOrder         Int                    @default(0)
+  isActive          Boolean                @default(true)
+
+  @@map("service_catalogs")
+}
+
+model SparePart {
+  id            String    @id @default(cuid())
+  sku           String    @unique
+  name          String
+  brand         String
+  category      String
+  compatibility String
+  description   String
+  price         Int
+  imageUrl      String
+  shopeeUrl     String?
+  isFeatured    Boolean   @default(false)
+  deletedAt     DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  branchStocks     BranchStock[]
+  stockMovements   StockMovement[]
+  priceHistories   PriceHistory[]
+  posItems         PosTransactionItem[]
+  serviceOrderParts ServiceOrderPart[]
+
+  @@index([category])
+  @@map("spare_parts")
+}
+
+model BranchStock {
+  id           String   @id @default(cuid())
+  branchId     String
+  sparePartId  String
+  qty          Int      @default(0)
+  minThreshold Int      @default(5)
+  updatedAt    DateTime @updatedAt
+
+  branch    Branch    @relation(fields: [branchId], references: [id])
+  sparePart SparePart @relation(fields: [sparePartId], references: [id])
+
+  @@unique([branchId, sparePartId])
+  @@map("branch_stocks")
+}
+
+model StockMovement {
+  id            String            @id @default(cuid())
+  branchId      String
+  sparePartId   String
+  type          StockMovementType
+  delta         Int
+  qtyBefore     Int
+  qtyAfter      Int
+  referenceCode String?
+  note          String?
+  actorId       String
+  createdAt     DateTime          @default(now())
+
+  branch    Branch    @relation(fields: [branchId], references: [id])
+  sparePart SparePart @relation(fields: [sparePartId], references: [id])
+  actor     User      @relation(fields: [actorId], references: [id])
+
+  @@index([branchId, createdAt])
+  @@map("stock_movements")
+}
+
+model PriceHistory {
+  id            String   @id @default(cuid())
+  sparePartId   String
+  oldPrice      Int
+  newPrice      Int
+  changePercent Float
+  actorId       String
+  branchLabel   String
+  createdAt     DateTime @default(now())
+
+  sparePart SparePart @relation(fields: [sparePartId], references: [id])
+  actor     User      @relation(fields: [actorId], references: [id])
+
+  @@index([createdAt])
+  @@map("price_histories")
+}
+
+model PosTransaction {
+  id            String        @id @default(cuid())
+  invoiceNo     String        @unique
+  branchId      String
+  cashierId     String
+  customerName  String?
+  paymentMethod PaymentMethod
+  subtotal      Int
+  discount      Int           @default(0)
+  grandTotal    Int
+  amountPaid    Int
+  changeAmount  Int           @default(0)
+  createdAt     DateTime      @default(now())
+
+  branch  Branch               @relation(fields: [branchId], references: [id])
+  cashier User                 @relation(fields: [cashierId], references: [id])
+  items   PosTransactionItem[]
+
+  @@index([branchId, createdAt])
+  @@map("pos_transactions")
+}
+
+model PosTransactionItem {
+  id            String @id @default(cuid())
+  transactionId String
+  sparePartId   String
+  skuSnapshot   String
+  nameSnapshot  String
+  qty           Int
+  unitPrice     Int
+  lineTotal     Int
+
+  transaction PosTransaction @relation(fields: [transactionId], references: [id], onDelete: Cascade)
+  sparePart   SparePart      @relation(fields: [sparePartId], references: [id])
+
+  @@map("pos_transaction_items")
+}
+
+model ServiceOrder {
+  id              String        @id @default(cuid())
+  receiptNo       String        @unique
+  branchId        String
+  motorId         String
+  registeredById  String
+  mechanicId      String?
+  complaint       String
+  damageNotes     String        @default("")
+  status          ServiceStatus @default(ANTREAN)
+  laborFee        Int           @default(60000)
+  totalCost       Int           @default(60000)
+  enteredAt       DateTime      @default(now())
+  completedAt     DateTime?
+  estimatedDoneAt String?
+  updatedAt       DateTime      @updatedAt
+
+  branch       Branch             @relation(fields: [branchId], references: [id])
+  motor        Motor              @relation(fields: [motorId], references: [id])
+  registeredBy User               @relation("RegisteredServices", fields: [registeredById], references: [id])
+  mechanic     User?              @relation("MechanicServices", fields: [mechanicId], references: [id])
+  parts        ServiceOrderPart[]
+  statusLogs   ServiceStatusLog[]
+
+  @@index([branchId, status])
+  @@map("service_orders")
+}
+
+model ServiceOrderPart {
+  id             String  @id @default(cuid())
+  serviceOrderId String
+  sparePartId    String
+  nameSnapshot   String
+  qty            Int
+  unitPrice      Int
+  lineTotal      Int
+  isAvailable    Boolean @default(true)
+
+  serviceOrder ServiceOrder @relation(fields: [serviceOrderId], references: [id], onDelete: Cascade)
+  sparePart    SparePart    @relation(fields: [sparePartId], references: [id])
+
+  @@map("service_order_parts")
+}
+
+model ServiceStatusLog {
+  id             String        @id @default(cuid())
+  serviceOrderId String
+  status         ServiceStatus
+  note           String?
+  actorId        String
+  createdAt      DateTime      @default(now())
+
+  serviceOrder ServiceOrder @relation(fields: [serviceOrderId], references: [id], onDelete: Cascade)
+  actor        User         @relation(fields: [actorId], references: [id])
+
+  @@index([serviceOrderId, createdAt])
+  @@map("service_status_logs")
+}
