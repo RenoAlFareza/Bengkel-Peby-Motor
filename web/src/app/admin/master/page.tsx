@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useId, useMemo, useState } from "react";
 import { AlertTriangle, ArrowUpDown, Plus, Search, Upload } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
@@ -33,13 +33,20 @@ const SHOPEE_GALLERY = [
 ];
 
 export default function AdminMasterSparePartPage() {
+  const searchInputId = useId();
+  const skuId = useId();
+  const nameId = useId();
+  const brandId = useId();
+  const catId = useId();
+  const priceId = useId();
+  const fileUploadId = useId();
+
   const [parts, setParts] = useState<SparePartRow[]>([]);
   const [q, setQ] = useState("");
   const [category, setCategory] = useState("ALL");
   const [sortBy, setSortBy] = useState<"sku" | "qty" | "price">("sku");
   const [sortDir, setSortDir] = useState<"asc" | "desc">("asc");
 
-  // Create/Edit modal
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<SparePartRow | null>(null);
   const [form, setForm] = useState({
@@ -53,8 +60,6 @@ export default function AdminMasterSparePartPage() {
   });
   const [formError, setFormError] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
-
-  // Delete confirm modal
   const [deleteTarget, setDeleteTarget] = useState<SparePartRow | null>(null);
 
   const loadParts = async () => {
@@ -193,131 +198,156 @@ export default function AdminMasterSparePartPage() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="font-heading text-2xl font-bold">
+          <h1 className="font-heading text-2xl font-bold text-[#111318]">
             Master Spare Part &amp; Katalog SKU
           </h1>
-          <p className="text-sm text-[#6B7280]">
+          <p className="text-sm text-[#525866]">
             Kelola profil barang, kode SKU, kategori, dan harga dasar inventaris
             cabang.
           </p>
         </div>
         <Button variant="gold" onClick={openCreate}>
-          <Plus className="w-4 h-4" /> Tambah Spare Part Baru
+          <Plus className="w-4 h-4" aria-hidden="true" /> Tambah Spare Part Baru
         </Button>
       </div>
 
-      {/* Filter Bar */}
-      <div className="flex flex-wrap items-center gap-3">
-        <div className="relative flex-1 min-w-60 max-w-sm">
-          <Search className="w-4 h-4 text-[#9CA3AF] absolute left-3 top-1/2 -translate-y-1/2" />
-          <input
-            type="text"
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder="Cari kode SKU atau nama barang..."
-            className="w-full h-10 pl-9 pr-3 rounded-lg bg-white border border-[#D1D5DB] text-sm"
-          />
+      <div className="flex flex-wrap items-end gap-3">
+        <div className="flex-1 min-w-60 max-w-sm">
+          <label
+            htmlFor={searchInputId}
+            className="block text-[11px] font-semibold text-[#525866] mb-1"
+          >
+            Cari SKU / Nama Barang
+          </label>
+          <div className="relative">
+            <Search
+              className="w-4 h-4 text-[#525866] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+              aria-hidden="true"
+            />
+            <input
+              id={searchInputId}
+              type="text"
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder="Cari kode SKU atau nama barang..."
+              className="w-full min-h-[44px] sm:min-h-10 pl-9 pr-3 rounded-md bg-white border border-[#737A87] text-base sm:text-sm"
+            />
+          </div>
         </div>
         <div className="flex flex-wrap gap-1.5">
-          {["ALL", "CVT", "Pengapian", "Injeksi", "Mesin", "Suspensi", "Pengereman", "Oli"].map(
-            (cat) => (
-              <button
-                key={cat}
-                type="button"
-                onClick={() => setCategory(cat)}
-                className={`px-3.5 h-9 rounded-lg text-xs font-semibold border cursor-pointer ${
-                  category === cat
-                    ? "bg-[#111318] text-white border-[#111318]"
-                    : "bg-white text-[#4B5563] border-[#E5E7EB]"
-                }`}
-              >
-                {cat === "ALL" ? `Semua (${parts.length})` : cat}
-              </button>
-            )
-          )}
+          {[
+            "ALL",
+            "CVT",
+            "Pengapian",
+            "Injeksi",
+            "Mesin",
+            "Suspensi",
+            "Pengereman",
+            "Oli",
+          ].map((cat) => (
+            <button
+              key={cat}
+              type="button"
+              onClick={() => setCategory(cat)}
+              className={`px-3.5 min-h-[44px] sm:min-h-9 rounded-md text-xs font-semibold tabular-nums border transition-[background-color,border-color,color] duration-150 cursor-pointer ${
+                category === cat
+                  ? "bg-[#101012] text-[#E5C13B] border-[#101012]"
+                  : "bg-white text-[#111318] border-[#737A87] hover:bg-[#ECEEF2]"
+              }`}
+            >
+              {cat === "ALL" ? `Semua (${parts.length})` : cat}
+            </button>
+          ))}
         </div>
       </div>
 
-      {/* Table */}
-      <div className="rounded-2xl bg-white border border-[#E5E7EB] overflow-hidden">
+      <div className="rounded-lg bg-white border border-[#D8DCE3] overflow-hidden min-w-0">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs sm:text-sm">
-            <thead className="bg-[#F3F4F6] text-[11px] font-bold text-[#4B5563] uppercase">
+            <thead className="bg-[#ECEEF2] font-mono text-[11px] font-bold text-[#525866] uppercase">
               <tr>
+                <th className="px-4 py-3 sticky left-0 z-10 bg-[#ECEEF2] whitespace-nowrap">
+                  KODE SKU
+                </th>
                 <th className="px-4 py-3">FOTO</th>
-                <th className="px-4 py-3">KODE SKU</th>
                 <th className="px-4 py-3">NAMA SPARE PART</th>
                 <th className="px-4 py-3">BRAND</th>
                 <th className="px-4 py-3">KATEGORI</th>
-                <th className="px-4 py-3">
+                <th className="px-4 py-3 whitespace-nowrap">
                   <button
                     type="button"
                     onClick={() => {
                       setSortBy("qty");
                       setSortDir((d) => (d === "asc" ? "desc" : "asc"));
                     }}
-                    className="inline-flex items-center gap-1 cursor-pointer"
+                    className="inline-flex items-center gap-1 cursor-pointer min-h-[32px]"
                   >
-                    STOK CABANG <ArrowUpDown className="w-3 h-3" />
+                    STOK CABANG <ArrowUpDown className="w-3 h-3" aria-hidden="true" />
                   </button>
                 </th>
-                <th className="px-4 py-3">
+                <th className="px-4 py-3 whitespace-nowrap">
                   <button
                     type="button"
                     onClick={() => {
                       setSortBy("price");
                       setSortDir((d) => (d === "asc" ? "desc" : "asc"));
                     }}
-                    className="inline-flex items-center gap-1 cursor-pointer"
+                    className="inline-flex items-center gap-1 cursor-pointer min-h-[32px]"
                   >
-                    HARGA JUAL <ArrowUpDown className="w-3 h-3" />
+                    HARGA JUAL <ArrowUpDown className="w-3 h-3" aria-hidden="true" />
                   </button>
                 </th>
                 <th className="px-4 py-3">AKSI</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E5E7EB]">
+            <tbody className="divide-y divide-[#D8DCE3]">
               {filtered.map((p) => (
-                <tr key={p.id} className="hover:bg-[#F9FAFB]">
+                <tr key={p.id} className="hover:bg-[#F4F5F6]">
+                  <td className="px-4 py-2.5 sticky left-0 z-10 bg-white font-mono font-semibold text-[#7C5A00] whitespace-nowrap">
+                    {p.sku}
+                  </td>
                   <td className="px-4 py-2.5">
                     <img
                       src={p.imageUrl}
                       alt={p.name}
-                      className="w-10 h-10 rounded-lg object-cover border border-[#E5E7EB]"
+                      width={40}
+                      height={40}
+                      className="w-10 h-10 rounded-md object-cover border border-[#D8DCE3] block"
                     />
                   </td>
-                  <td className="px-4 py-2.5 font-semibold text-[#856100]">
-                    {p.sku}
+                  <td className="px-4 py-2.5 font-medium text-[#111318]">
+                    {p.name}
                   </td>
-                  <td className="px-4 py-2.5 font-medium">{p.name}</td>
-                  <td className="px-4 py-2.5 text-[#6B7280]">{p.brand}</td>
-                  <td className="px-4 py-2.5 text-[#6B7280]">{p.category}</td>
+                  <td className="px-4 py-2.5 font-mono text-[#525866]">
+                    {p.brand}
+                  </td>
+                  <td className="px-4 py-2.5 text-[#525866]">{p.category}</td>
                   <td
-                    className={`px-4 py-2.5 font-semibold ${
+                    className={`px-4 py-2.5 font-mono font-semibold tabular-nums whitespace-nowrap ${
                       p.branchQty === 0
                         ? "text-[#B42318]"
                         : p.branchQty < 5
-                        ? "text-[#92400E]"
+                        ? "text-[#7C5A00]"
                         : "text-[#111318]"
                     }`}
                   >
                     {p.branchQty} unit
                   </td>
-                  <td className="px-4 py-2.5 font-semibold">
+                  <td className="px-4 py-2.5 font-mono font-semibold tabular-nums whitespace-nowrap">
                     {formatRupiah(p.price)}
                   </td>
                   <td className="px-4 py-2.5 space-x-3 whitespace-nowrap">
                     <button
                       type="button"
                       onClick={() => openEdit(p)}
-                      className="font-semibold text-[#1D4ED8] hover:underline cursor-pointer"
+                      className="font-semibold text-[#111318] underline underline-offset-2 cursor-pointer"
                     >
                       Ubah
                     </button>
                     <button
                       type="button"
                       onClick={() => setDeleteTarget(p)}
-                      className="font-semibold text-[#B42318] hover:underline cursor-pointer"
+                      className="font-semibold text-[#B42318] underline underline-offset-2 cursor-pointer"
                     >
                       Hapus
                     </button>
@@ -329,137 +359,176 @@ export default function AdminMasterSparePartPage() {
         </div>
       </div>
 
-      {/* Modal Tambah / Ubah Spare Part */}
       <Modal
         open={modalOpen}
         onClose={() => setModalOpen(false)}
-        eyebrow="MODAL FORM • TAMBAH / UBAH BARANG"
+        eyebrow="MODAL FORM · TAMBAH / UBAH BARANG"
         title={editing ? `Ubah Data ${editing.sku}` : "Tambah Data Spare Part"}
       >
         <form onSubmit={handleSave} className="space-y-3.5">
           <div>
-            <label className="block text-xs font-medium text-[#4B5563] mb-1">
+            <label
+              htmlFor={skuId}
+              className="block text-xs font-semibold text-[#111318] mb-1"
+            >
               Kode Barang / SKU *
             </label>
             <input
+              id={skuId}
               type="text"
               required
               disabled={!!editing}
               value={form.sku}
               onChange={(e) => setForm((f) => ({ ...f, sku: e.target.value }))}
               placeholder="cth: BRT-BSI-001"
-              className={`w-full h-10 px-3 rounded-lg border text-sm ${
+              className={`w-full min-h-[44px] sm:min-h-10 px-3 rounded-md border font-mono text-base sm:text-sm ${
                 formError?.includes("Kode barang")
                   ? "bg-[#FEF2F2] border-[#B42318]"
-                  : "border-[#D1D5DB]"
-              } disabled:bg-[#F3F4F6]`}
+                  : "border-[#737A87]"
+              } disabled:bg-[#ECEEF2]`}
             />
           </div>
 
           {formError && (
-            <div className="rounded-lg bg-[#FEF2F2] border border-[#FECACA] px-3 py-2 text-xs font-bold text-[#B42318] flex items-center gap-2">
-              <AlertTriangle className="w-4 h-4 shrink-0" />
+            <div
+              role="alert"
+              className="rounded-md bg-[#FEF2F2] border border-[#B42318] px-3 py-2 text-xs font-bold text-[#912018] flex items-center gap-2"
+            >
+              <AlertTriangle className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>{formError}</span>
             </div>
           )}
 
           <div>
-            <label className="block text-xs font-medium text-[#4B5563] mb-1">
+            <label
+              htmlFor={nameId}
+              className="block text-xs font-semibold text-[#111318] mb-1"
+            >
               Nama Spare Part *
             </label>
             <input
+              id={nameId}
               type="text"
               required
               value={form.name}
               onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
-              className="w-full h-10 px-3 rounded-lg border border-[#D1D5DB] text-sm"
+              className="w-full min-h-[44px] sm:min-h-10 px-3 rounded-md border border-[#737A87] text-base sm:text-sm"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-[#4B5563] mb-1">
+              <label
+                htmlFor={brandId}
+                className="block text-xs font-semibold text-[#111318] mb-1"
+              >
                 Brand *
               </label>
               <input
+                id={brandId}
                 type="text"
                 required
                 value={form.brand}
                 onChange={(e) =>
                   setForm((f) => ({ ...f, brand: e.target.value }))
                 }
-                className="w-full h-10 px-3 rounded-lg border border-[#D1D5DB] text-sm"
+                className="w-full min-h-[44px] sm:min-h-10 px-3 rounded-md border border-[#737A87] text-base sm:text-sm"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#4B5563] mb-1">
+              <label
+                htmlFor={catId}
+                className="block text-xs font-semibold text-[#111318] mb-1"
+              >
                 Kategori *
               </label>
               <select
+                id={catId}
                 value={form.category}
                 onChange={(e) =>
                   setForm((f) => ({ ...f, category: e.target.value }))
                 }
-                className="w-full h-10 px-3 rounded-lg border border-[#D1D5DB] text-sm bg-white"
+                className="w-full min-h-[44px] sm:min-h-10 px-3 rounded-md border border-[#737A87] text-base sm:text-sm bg-white"
               >
-                {["CVT", "Pengapian", "Injeksi", "Mesin", "Suspensi", "Pengereman", "Kelistrikan", "Oli"].map(
-                  (c) => (
-                    <option key={c} value={c}>
-                      {c}
-                    </option>
-                  )
-                )}
+                {[
+                  "CVT",
+                  "Pengapian",
+                  "Injeksi",
+                  "Mesin",
+                  "Suspensi",
+                  "Pengereman",
+                  "Kelistrikan",
+                  "Oli",
+                ].map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
               </select>
             </div>
           </div>
 
           {!editing && (
             <div>
-              <label className="block text-xs font-medium text-[#4B5563] mb-1">
+              <label
+                htmlFor={priceId}
+                className="block text-xs font-semibold text-[#111318] mb-1"
+              >
                 Harga Jual Awal (Rp) *
               </label>
               <input
+                id={priceId}
                 type="number"
                 required
                 value={form.price}
                 onChange={(e) =>
                   setForm((f) => ({ ...f, price: e.target.value }))
                 }
-                className="w-full h-10 px-3 rounded-lg border border-[#D1D5DB] text-sm"
+                className="w-full min-h-[44px] sm:min-h-10 px-3 rounded-md border border-[#737A87] font-mono text-base sm:text-sm tabular-nums"
               />
             </div>
           )}
 
-          {/* Upload File OR Pick from Shopee Gallery */}
           <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <label className="text-xs font-medium text-[#4B5563]">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-semibold text-[#111318]">
                 Foto Produk (Upload atau Pilih Galeri Shopee)
-              </label>
-              <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#856100] cursor-pointer hover:underline">
-                <Upload className="w-3.5 h-3.5" />
+              </span>
+              <label
+                htmlFor={fileUploadId}
+                className="inline-flex items-center gap-1.5 min-h-[36px] px-2 text-xs font-semibold text-[#7C5A00] cursor-pointer underline underline-offset-2"
+              >
+                <Upload className="w-3.5 h-3.5" aria-hidden="true" />
                 {uploading ? "Mengunggah..." : "Upload File Baru"}
                 <input
+                  id={fileUploadId}
                   type="file"
                   accept="image/*"
-                  className="hidden"
+                  className="sr-only"
                   onChange={handleUploadFile}
                 />
               </label>
             </div>
             <div className="flex gap-2 overflow-x-auto pb-1">
-              {SHOPEE_GALLERY.map((url) => (
+              {SHOPEE_GALLERY.map((url, idx) => (
                 <button
                   key={url}
                   type="button"
+                  aria-label={`Pilih foto galeri ${idx + 1}`}
                   onClick={() => setForm((f) => ({ ...f, imageUrl: url }))}
-                  className={`w-12 h-12 rounded-lg overflow-hidden border-2 shrink-0 cursor-pointer ${
+                  className={`w-12 h-12 rounded-md overflow-hidden border-2 shrink-0 cursor-pointer ${
                     form.imageUrl === url
                       ? "border-[#E5C13B]"
-                      : "border-[#E5E7EB]"
+                      : "border-[#D8DCE3]"
                   }`}
                 >
-                  <img src={url} alt="" className="w-full h-full object-cover" />
+                  <img
+                    src={url}
+                    alt={`Opsi foto ${idx + 1}`}
+                    width={48}
+                    height={48}
+                    className="w-full h-full object-cover block"
+                  />
                 </button>
               ))}
             </div>
@@ -476,7 +545,6 @@ export default function AdminMasterSparePartPage() {
         </form>
       </Modal>
 
-      {/* Modal Konfirmasi Hapus SKU */}
       <Modal
         open={!!deleteTarget}
         onClose={() => setDeleteTarget(null)}
@@ -485,11 +553,14 @@ export default function AdminMasterSparePartPage() {
       >
         {deleteTarget && (
           <div className="space-y-4">
-            <p className="text-sm font-semibold text-[#111318]">
+            <p className="font-mono text-sm font-semibold text-[#111318]">
               {deleteTarget.sku} — {deleteTarget.name}
             </p>
-            <div className="rounded-lg bg-[#FEF2F2] border border-[#FECACA] p-3 text-xs font-medium text-[#B42318]">
-              SKU ini masih memiliki <strong>{deleteTarget.branchQty} unit</strong>{" "}
+            <div className="rounded-md bg-[#FEF2F2] border border-[#B42318] p-3 text-xs font-medium text-[#912018]">
+              SKU ini masih memiliki{" "}
+              <strong className="font-mono tabular-nums">
+                {deleteTarget.branchQty} unit
+              </strong>{" "}
               stok fisik di cabang Anda. Penghapusan akan mengarsipkan SKU dari
               katalog aktif &amp; POS tanpa menghapus histori nota lama.
             </div>

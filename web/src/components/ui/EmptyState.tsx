@@ -15,25 +15,27 @@ export function EmptyState({
   dark?: boolean;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center text-center py-14 px-6">
+    <div className="flex flex-col items-center justify-center text-center py-12 px-6">
       <div
-        className={`w-14 h-14 rounded-full flex items-center justify-center mb-3 ${
-          dark ? "bg-[#21242B] text-[#9CA3AF]" : "bg-[#F3F4F6] text-[#6B7280]"
+        className={`w-12 h-12 rounded-md border flex items-center justify-center mb-3 ${
+          dark
+            ? "bg-[#1E2026] border-[#646A76] text-[#9A9FA9]"
+            : "bg-[#F4F5F6] border-[#D8DCE3] text-[#525866]"
         }`}
       >
-        {icon || <FileText className="w-6 h-6" />}
+        {icon || <FileText className="w-5 h-5" aria-hidden="true" />}
       </div>
       <h4
         className={`font-heading text-lg font-bold ${
-          dark ? "text-[#F9FAFB]" : "text-[#111318]"
+          dark ? "text-[#F4F4F5]" : "text-[#111318]"
         }`}
       >
         {title}
       </h4>
       {description && (
         <p
-          className={`text-sm mt-1.5 max-w-md ${
-            dark ? "text-[#9CA3AF]" : "text-[#6B7280]"
+          className={`text-sm mt-1.5 max-w-md prose-measure ${
+            dark ? "text-[#B8BCC6]" : "text-[#525866]"
           }`}
         >
           {description}

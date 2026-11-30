@@ -35,31 +35,37 @@ export function ServiceStepper({
           return (
             <div key={st.key} className="flex items-start gap-3">
               <div
-                className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold shrink-0 mt-0.5 ${
+                className={`w-7 h-7 rounded-md font-mono tabular-nums flex items-center justify-center text-xs font-bold shrink-0 mt-0.5 ${
                   isDone
-                    ? "bg-[#16A34A] text-white"
+                    ? "bg-[#147236] text-white"
                     : isActive
-                    ? "bg-[#E5C13B] text-[#111318]"
+                    ? "bg-[#E5C13B] text-[#101012]"
                     : dark
-                    ? "bg-[#21242B] text-[#9CA3AF] border border-[#2D313B]"
-                    : "bg-[#F3F4F6] text-[#6B7280] border border-[#E5E7EB]"
+                    ? "bg-[#1E2026] text-[#9A9FA9] border border-[#646A76]"
+                    : "bg-[#ECEEF2] text-[#525866] border border-[#737A87]"
                 }`}
               >
-                {isDone ? <Check className="w-3.5 h-3.5" /> : idx + 1}
+                {isDone ? <Check className="w-3.5 h-3.5" aria-hidden="true" /> : idx + 1}
               </div>
-              <div>
+              <div className="min-w-0">
                 <p
                   className={`text-sm font-semibold ${
                     isActive
-                      ? "text-[#E5C13B]"
+                      ? dark
+                        ? "text-[#E5C13B]"
+                        : "text-[#7C5A00]"
                       : dark
-                      ? "text-[#F9FAFB]"
+                      ? "text-[#F4F4F5]"
                       : "text-[#111318]"
                   }`}
                 >
                   {st.label}
                 </p>
-                <p className="text-xs text-[#9CA3AF]">
+                <p
+                  className={`font-mono text-xs tabular-nums ${
+                    dark ? "text-[#9A9FA9]" : "text-[#525866]"
+                  }`}
+                >
                   {timestamps[st.key]
                     ? timestamps[st.key]
                     : isActive
@@ -78,10 +84,10 @@ export function ServiceStepper({
 
   return (
     <div
-      className={`rounded-xl px-4 py-3.5 flex flex-wrap items-center justify-between gap-2 ${
+      className={`rounded-md px-4 py-3.5 flex flex-wrap items-center justify-between gap-2 ${
         dark
-          ? "bg-[#121317] border border-[#2D313B]"
-          : "bg-[#F9FAFB] border border-[#E5E7EB]"
+          ? "bg-[#101012] border border-[#272A33]"
+          : "bg-[#F4F5F6] border border-[#D8DCE3]"
       }`}
     >
       {STAGES.map((st, idx) => {
@@ -91,29 +97,31 @@ export function ServiceStepper({
           <React.Fragment key={st.key}>
             <div className="flex items-center gap-2">
               <div
-                className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${
+                className={`w-7 h-7 rounded-md font-mono tabular-nums flex items-center justify-center text-xs font-bold shrink-0 ${
                   isDone
-                    ? "bg-[#16A34A] text-white"
+                    ? "bg-[#147236] text-white"
                     : isActive
-                    ? "bg-[#E5C13B] text-[#111318]"
+                    ? "bg-[#E5C13B] text-[#101012]"
                     : dark
-                    ? "bg-[#21242B] text-[#9CA3AF]"
-                    : "bg-[#E5E7EB] text-[#6B7280]"
+                    ? "bg-[#1E2026] text-[#9A9FA9] border border-[#646A76]"
+                    : "bg-[#ECEEF2] text-[#525866] border border-[#737A87]"
                 }`}
               >
-                {isDone ? <Check className="w-3.5 h-3.5" /> : idx + 1}
+                {isDone ? <Check className="w-3.5 h-3.5" aria-hidden="true" /> : idx + 1}
               </div>
               <span
-                className={`text-xs font-semibold whitespace-nowrap ${
+                className={`text-xs font-semibold tabular-nums whitespace-nowrap ${
                   isActive
                     ? dark
                       ? "text-[#E5C13B]"
-                      : "text-[#856100]"
+                      : "text-[#7C5A00]"
                     : isDone
                     ? dark
-                      ? "text-[#D1D5DB]"
-                      : "text-[#047857]"
-                    : "text-[#6B7280]"
+                      ? "text-[#F4F4F5]"
+                      : "text-[#14532D]"
+                    : dark
+                    ? "text-[#9A9FA9]"
+                    : "text-[#525866]"
                 }`}
               >
                 {idx + 1}. {st.short}
@@ -121,12 +129,12 @@ export function ServiceStepper({
             </div>
             {idx < STAGES.length - 1 && (
               <div
-                className={`hidden md:block h-0.5 flex-1 min-w-4 max-w-10 ${
+                className={`hidden md:block h-px flex-1 min-w-4 max-w-10 ${
                   idx < currentIdx
                     ? "bg-[#E5C13B]"
                     : dark
-                    ? "bg-[#2D313B]"
-                    : "bg-[#E5E7EB]"
+                    ? "bg-[#272A33]"
+                    : "bg-[#D8DCE3]"
                 }`}
               />
             )}

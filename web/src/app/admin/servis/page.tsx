@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useId, useState } from "react";
 import QRCode from "qrcode";
 import {
   AlertTriangle,
@@ -57,6 +57,16 @@ interface PlateHistoryResult {
 }
 
 export default function AdminManajemenServisPage() {
+  const regCustId = useId();
+  const regPlateId = useId();
+  const regTypeId = useId();
+  const regComplaintId = useId();
+  const complaintDraftId = useId();
+  const damageDraftId = useId();
+  const addPartSelectId = useId();
+  const mechSelectId = useId();
+  const statusSelectId = useId();
+
   const [branchName, setBranchName] = useState("Cabang 1 Depok");
   const [orders, setOrders] = useState<ServiceOrderFull[]>([]);
   const [mechanics, setMechanics] = useState<Array<{ id: string; fullName: string }>>([]);
@@ -65,7 +75,6 @@ export default function AdminManajemenServisPage() {
   >([]);
   const [selected, setSelected] = useState<ServiceOrderFull | null>(null);
 
-  // Registration quick form
   const [regForm, setRegForm] = useState({
     customerName: "",
     plateNumber: "",
@@ -76,7 +85,6 @@ export default function AdminManajemenServisPage() {
   const [createdQrOrder, setCreatedQrOrder] = useState<ServiceOrderFull | null>(null);
   const [qrDataUrl, setQrDataUrl] = useState<string>("");
 
-  // Edit active order
   const [complaintDraft, setComplaintDraft] = useState("");
   const [damageDraft, setDamageDraft] = useState("");
   const [statusDraft, setStatusDraft] = useState<ServiceOrderFull["status"]>("ANTREAN");
@@ -85,7 +93,6 @@ export default function AdminManajemenServisPage() {
   const [detailMsg, setDetailMsg] = useState<string | null>(null);
   const [detailErr, setDetailErr] = useState<string | null>(null);
 
-  // Plate history modal
   const [historyModalOpen, setHistoryModalOpen] = useState(false);
   const [historyData, setHistoryData] = useState<PlateHistoryResult | null>(null);
 
@@ -221,75 +228,113 @@ export default function AdminManajemenServisPage() {
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="font-heading text-2xl font-bold">
+        <h1 className="font-heading text-2xl font-bold text-[#111318]">
           Manajemen Servis Motor — {branchName}
         </h1>
-        <p className="text-sm text-[#6B7280]">
+        <p className="text-sm text-[#525866]">
           Pendaftaran resi + QR Code, antrean aktif, riwayat plat nomor, catatan
           keluhan &amp; kerusakan, serta update status 5 tahap.
         </p>
       </div>
 
-      {/* Registration Strip */}
       <form
         onSubmit={handleRegister}
-        className="rounded-2xl bg-white border border-[#E5C13B] p-4 space-y-3 no-print"
+        className="rounded-lg bg-white border border-[#D9B126] p-4 space-y-3 no-print"
       >
-        <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-3">
-          <input
-            type="text"
-            required
-            placeholder="Nama Customer *"
-            value={regForm.customerName}
-            onChange={(e) =>
-              setRegForm((f) => ({ ...f, customerName: e.target.value }))
-            }
-            className="h-10 px-3 rounded-lg border border-[#D1D5DB] text-xs"
-          />
-          <input
-            type="text"
-            required
-            placeholder="Plat Nomor (cth: B 3912 EFG) *"
-            value={regForm.plateNumber}
-            onChange={(e) =>
-              setRegForm((f) => ({ ...f, plateNumber: e.target.value }))
-            }
-            className="h-10 px-3 rounded-lg border border-[#D1D5DB] text-xs uppercase"
-          />
-          <input
-            type="text"
-            required
-            placeholder="Tipe Motor (cth: Honda Beat) *"
-            value={regForm.vehicleType}
-            onChange={(e) =>
-              setRegForm((f) => ({ ...f, vehicleType: e.target.value }))
-            }
-            className="h-10 px-3 rounded-lg border border-[#D1D5DB] text-xs"
-          />
-          <input
-            type="text"
-            placeholder="Keluhan Awal Customer"
-            value={regForm.complaint}
-            onChange={(e) =>
-              setRegForm((f) => ({ ...f, complaint: e.target.value }))
-            }
-            className="h-10 px-3 rounded-lg border border-[#D1D5DB] text-xs"
-          />
+        <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+          <div>
+            <label
+              htmlFor={regCustId}
+              className="block text-[11px] font-semibold text-[#525866] mb-1"
+            >
+              Nama Customer *
+            </label>
+            <input
+              id={regCustId}
+              type="text"
+              required
+              placeholder="cth: Andika Pratama"
+              value={regForm.customerName}
+              onChange={(e) =>
+                setRegForm((f) => ({ ...f, customerName: e.target.value }))
+              }
+              className="w-full min-h-[44px] sm:min-h-10 px-3 rounded-md border border-[#737A87] text-base sm:text-xs"
+            />
+          </div>
+          <div>
+            <label
+              htmlFor={regPlateId}
+              className="block text-[11px] font-semibold text-[#525866] mb-1"
+            >
+              Plat Nomor *
+            </label>
+            <input
+              id={regPlateId}
+              type="text"
+              required
+              placeholder="B 3912 EFG"
+              value={regForm.plateNumber}
+              onChange={(e) =>
+                setRegForm((f) => ({ ...f, plateNumber: e.target.value }))
+              }
+              className="w-full min-h-[44px] sm:min-h-10 px-3 rounded-md border border-[#737A87] font-mono text-base sm:text-xs uppercase"
+            />
+          </div>
+          <div>
+            <label
+              htmlFor={regTypeId}
+              className="block text-[11px] font-semibold text-[#525866] mb-1"
+            >
+              Tipe Motor *
+            </label>
+            <input
+              id={regTypeId}
+              type="text"
+              required
+              placeholder="Honda Beat"
+              value={regForm.vehicleType}
+              onChange={(e) =>
+                setRegForm((f) => ({ ...f, vehicleType: e.target.value }))
+              }
+              className="w-full min-h-[44px] sm:min-h-10 px-3 rounded-md border border-[#737A87] text-base sm:text-xs"
+            />
+          </div>
+          <div>
+            <label
+              htmlFor={regComplaintId}
+              className="block text-[11px] font-semibold text-[#525866] mb-1"
+            >
+              Keluhan Awal
+            </label>
+            <input
+              id={regComplaintId}
+              type="text"
+              placeholder="Keluhan awal..."
+              value={regForm.complaint}
+              onChange={(e) =>
+                setRegForm((f) => ({ ...f, complaint: e.target.value }))
+              }
+              className="w-full min-h-[44px] sm:min-h-10 px-3 rounded-md border border-[#737A87] text-base sm:text-xs"
+            />
+          </div>
           <Button type="submit" variant="dark">
-            Daftarkan &amp; Buat No. Resi
+            Daftarkan &amp; Buat Resi
           </Button>
         </div>
         {regError && (
-          <p className="text-xs font-bold text-[#B42318] flex items-center gap-1.5">
-            <AlertTriangle className="w-4 h-4" /> {regError}
+          <p
+            role="alert"
+            className="text-xs font-bold text-[#912018] flex items-center gap-1.5"
+          >
+            <AlertTriangle className="w-4 h-4 shrink-0" aria-hidden="true" />{" "}
+            {regError}
           </p>
         )}
       </form>
 
-      {/* Queue + Detail */}
       <div className="grid lg:grid-cols-12 gap-5 items-start">
-        <div className="lg:col-span-5 space-y-3">
-          <h2 className="font-heading text-base font-bold">
+        <div className="lg:col-span-5 space-y-2.5">
+          <h2 className="font-heading text-base font-bold text-[#111318] tabular-nums">
             Antrean &amp; Servis Cabang ({orders.length} Unit)
           </h2>
           {orders.map((ord) => {
@@ -299,23 +344,23 @@ export default function AdminManajemenServisPage() {
                 key={ord.id}
                 type="button"
                 onClick={() => selectOrder(ord)}
-                className={`w-full text-left rounded-xl p-4 border transition-all cursor-pointer space-y-1.5 ${
+                className={`w-full text-left rounded-lg p-4 border transition-[border-color,background-color] duration-150 cursor-pointer space-y-1.5 ${
                   isSel
-                    ? "bg-[#FDF8E6] border-[#E5C13B]"
-                    : "bg-white border-[#E5E7EB] hover:border-[#D1D5DB]"
+                    ? "bg-[#FEF8E2] border-[#D9B126]"
+                    : "bg-white border-[#D8DCE3] hover:border-[#737A87]"
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-bold text-[#856100]">
-                    {ord.receiptNo} • {ord.motor.plateNumber}
+                  <span className="font-mono text-xs font-bold text-[#7C5A00] tabular-nums">
+                    {ord.receiptNo} · {ord.motor.plateNumber}
                   </span>
                   <StatusBadge status={ord.status} />
                 </div>
                 <p className="font-heading text-sm font-bold text-[#111318]">
                   {ord.motor.vehicleType} — {ord.motor.customer.name}
                 </p>
-                <p className="text-xs text-[#6B7280]">
-                  Mekanik: {ord.mechanic?.fullName || "Menunggu Mekanik"} •{" "}
+                <p className="font-mono text-xs text-[#525866] tabular-nums">
+                  Mekanik: {ord.mechanic?.fullName || "Menunggu Mekanik"} ·{" "}
                   {formatRupiah(ord.totalCost)}
                 </p>
               </button>
@@ -323,15 +368,14 @@ export default function AdminManajemenServisPage() {
           })}
         </div>
 
-        {/* Right Detail Editor */}
         {selected && (
-          <div className="lg:col-span-7 rounded-2xl bg-white border border-[#E5E7EB] p-6 space-y-5">
+          <div className="lg:col-span-7 min-w-0 rounded-lg bg-white border border-[#D8DCE3] p-5 sm:p-6 space-y-5">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <p className="text-xs font-bold text-[#856100]">
-                  {selected.receiptNo} • {selected.motor.plateNumber}
+                <p className="font-mono text-xs font-bold text-[#7C5A00] tabular-nums">
+                  {selected.receiptNo} · {selected.motor.plateNumber}
                 </p>
-                <h2 className="font-heading text-xl font-bold">
+                <h2 className="font-heading text-xl font-bold text-[#111318]">
                   {selected.motor.vehicleType} — {selected.motor.customer.name}
                 </h2>
               </div>
@@ -340,40 +384,46 @@ export default function AdminManajemenServisPage() {
                 size="sm"
                 onClick={() => openHistoryModal(selected.motor.plateNumber)}
               >
-                <History className="w-3.5 h-3.5" /> Lihat Riwayat Plat
+                <History className="w-3.5 h-3.5" aria-hidden="true" /> Lihat Riwayat Plat
               </Button>
             </div>
 
             <ServiceStepper currentStatus={statusDraft} dark={false} />
 
-            {/* Separate Keluhan & Kerusakan (SKPL Class Servis + UC #30) */}
             <div className="grid sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-bold text-[#374151] mb-1">
+                <label
+                  htmlFor={complaintDraftId}
+                  className="block text-xs font-bold text-[#111318] mb-1"
+                >
                   Keluhan Awal Customer
                 </label>
                 <textarea
+                  id={complaintDraftId}
                   rows={2}
                   value={complaintDraft}
                   onChange={(e) => setComplaintDraft(e.target.value)}
-                  className="w-full p-2.5 rounded-lg border border-[#D1D5DB] text-xs"
+                  className="w-full p-2.5 rounded-md border border-[#737A87] text-base sm:text-xs"
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold text-[#374151] mb-1">
+                <label
+                  htmlFor={damageDraftId}
+                  className="block text-xs font-bold text-[#111318] mb-1"
+                >
                   Kerusakan / Hasil Pengecekan Teknis
                 </label>
                 <textarea
+                  id={damageDraftId}
                   rows={2}
                   value={damageDraft}
                   onChange={(e) => setDamageDraft(e.target.value)}
                   placeholder="Catat temuan kerusakan komponen..."
-                  className="w-full p-2.5 rounded-lg border border-[#D1D5DB] text-xs"
+                  className="w-full p-2.5 rounded-md border border-[#737A87] text-base sm:text-xs"
                 />
               </div>
             </div>
 
-            {/* Spare Part Terhubung Stok Cabang */}
             <div className="space-y-2.5">
               <p className="text-xs font-bold text-[#111318]">
                 Rencana &amp; Pemakaian Spare Part (Terhubung Stok Cabang)
@@ -382,74 +432,102 @@ export default function AdminManajemenServisPage() {
                 {selected.parts.map((pt) => (
                   <div
                     key={pt.id}
-                    className="flex items-center justify-between px-3 py-2 rounded-lg bg-[#F9FAFB] border border-[#E5E7EB] text-xs"
+                    className="flex items-center justify-between px-3 py-2 rounded-md bg-[#F4F5F6] border border-[#D8DCE3] text-xs"
                   >
-                    <span className="font-medium">
-                      {pt.qty}× {pt.nameSnapshot}
+                    <span className="font-medium text-[#111318]">
+                      <span className="font-mono tabular-nums">{pt.qty}×</span>{" "}
+                      {pt.nameSnapshot}
                     </span>
                     <div className="flex items-center gap-3">
-                      <span className="font-semibold text-[#856100]">
+                      <span className="font-mono font-semibold text-[#7C5A00] tabular-nums">
                         {formatRupiah(pt.lineTotal)}
                       </span>
                       <button
                         type="button"
+                        aria-label={`Hapus ${pt.nameSnapshot}`}
                         onClick={() => handleRemovePart(pt.id)}
-                        className="text-[#B42318] hover:underline cursor-pointer"
+                        className="text-[#B42318] min-h-[32px] min-w-[32px] flex items-center justify-center cursor-pointer"
                         title="Hapus & kembalikan stok"
                       >
-                        <Trash2 className="w-3.5 h-3.5" />
+                        <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                       </button>
                     </div>
                   </div>
                 ))}
               </div>
-              <div className="flex gap-2">
-                <select
-                  value={addPartId}
-                  onChange={(e) => setAddPartId(e.target.value)}
-                  className="flex-1 h-9 px-3 rounded-lg border border-[#D1D5DB] text-xs bg-white"
-                >
-                  {availableParts.map((ap) => (
-                    <option key={ap.id} value={ap.id}>
-                      {ap.sku} — {ap.name} (Stok: {ap.qty} •{" "}
-                      {formatRupiah(ap.price)})
-                    </option>
-                  ))}
-                </select>
+              <div className="flex flex-wrap gap-2 items-end">
+                <div className="flex-1 min-w-48">
+                  <label
+                    htmlFor={addPartSelectId}
+                    className="sr-only"
+                  >
+                    Pilih Spare Part untuk Ditambahkan
+                  </label>
+                  <select
+                    id={addPartSelectId}
+                    value={addPartId}
+                    onChange={(e) => setAddPartId(e.target.value)}
+                    className="w-full min-h-[44px] sm:min-h-9 px-3 rounded-md border border-[#737A87] text-base sm:text-xs bg-white"
+                  >
+                    {availableParts.map((ap) => (
+                      <option key={ap.id} value={ap.id}>
+                        {ap.sku} — {ap.name} (Stok: {ap.qty} ·{" "}
+                        {formatRupiah(ap.price)})
+                      </option>
+                    ))}
+                  </select>
+                </div>
                 <Button variant="outline" size="sm" onClick={handleAddPart}>
-                  <Plus className="w-3.5 h-3.5" /> Tambah Part
+                  <Plus className="w-3.5 h-3.5" aria-hidden="true" /> Tambah Part
                 </Button>
               </div>
             </div>
 
-            {/* Status & Mechanic Controls */}
-            <div className="grid sm:grid-cols-3 gap-3 pt-3 border-t border-[#E5E7EB]">
-              <select
-                value={mechDraft}
-                onChange={(e) => setMechDraft(e.target.value)}
-                className="h-10 px-3 rounded-lg border border-[#D1D5DB] text-xs bg-white"
-              >
-                <option value="">-- Pilih Mekanik --</option>
-                {mechanics.map((m) => (
-                  <option key={m.id} value={m.id}>
-                    {m.fullName}
-                  </option>
-                ))}
-              </select>
+            <div className="grid sm:grid-cols-3 gap-3 pt-3 border-t border-[#D8DCE3] items-end">
+              <div>
+                <label
+                  htmlFor={mechSelectId}
+                  className="block text-[11px] font-semibold text-[#525866] mb-1"
+                >
+                  Mekanik Penanggung Jawab
+                </label>
+                <select
+                  id={mechSelectId}
+                  value={mechDraft}
+                  onChange={(e) => setMechDraft(e.target.value)}
+                  className="w-full min-h-[44px] sm:min-h-10 px-3 rounded-md border border-[#737A87] text-base sm:text-xs bg-white"
+                >
+                  <option value="">-- Pilih Mekanik --</option>
+                  {mechanics.map((m) => (
+                    <option key={m.id} value={m.id}>
+                      {m.fullName}
+                    </option>
+                  ))}
+                </select>
+              </div>
 
-              <select
-                value={statusDraft}
-                onChange={(e) =>
-                  setStatusDraft(e.target.value as ServiceOrderFull["status"])
-                }
-                className="h-10 px-3 rounded-lg border border-[#1D4ED8] text-xs font-bold text-[#1D4ED8] bg-[#EFF6FF]"
-              >
-                <option value="ANTREAN">1. Antrean</option>
-                <option value="INSPEKSI">2. Inspeksi</option>
-                <option value="DIKERJAKAN">3. Sedang Dikerjakan</option>
-                <option value="QC">4. Quality Check</option>
-                <option value="SIAP_DIAMBIL">5. Siap Diambil</option>
-              </select>
+              <div>
+                <label
+                  htmlFor={statusSelectId}
+                  className="block text-[11px] font-semibold text-[#525866] mb-1"
+                >
+                  Status Pengerjaan
+                </label>
+                <select
+                  id={statusSelectId}
+                  value={statusDraft}
+                  onChange={(e) =>
+                    setStatusDraft(e.target.value as ServiceOrderFull["status"])
+                  }
+                  className="w-full min-h-[44px] sm:min-h-10 px-3 rounded-md border border-[#111318] text-base sm:text-xs font-bold text-[#111318] bg-[#ECEEF2]"
+                >
+                  <option value="ANTREAN">1. Antrean</option>
+                  <option value="INSPEKSI">2. Inspeksi</option>
+                  <option value="DIKERJAKAN">3. Sedang Dikerjakan</option>
+                  <option value="QC">4. Quality Check</option>
+                  <option value="SIAP_DIAMBIL">5. Siap Diambil</option>
+                </select>
+              </div>
 
               <Button variant="gold" onClick={handleSaveNotesAndStatus}>
                 Simpan Catatan &amp; Status
@@ -457,47 +535,53 @@ export default function AdminManajemenServisPage() {
             </div>
 
             {detailErr && (
-              <p className="text-xs font-bold text-[#B42318] flex items-center gap-1.5">
-                <AlertTriangle className="w-4 h-4" /> {detailErr}
+              <p
+                role="alert"
+                className="text-xs font-bold text-[#912018] flex items-center gap-1.5"
+              >
+                <AlertTriangle className="w-4 h-4 shrink-0" aria-hidden="true" />{" "}
+                {detailErr}
               </p>
             )}
             {detailMsg && (
-              <p className="text-xs font-semibold text-[#047857] flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4" /> {detailMsg}
+              <p className="text-xs font-semibold text-[#14532D] flex items-center gap-1.5">
+                <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />{" "}
+                {detailMsg}
               </p>
             )}
           </div>
         )}
       </div>
 
-      {/* Modal Cetak Resi Servis & QR Code */}
       <Modal
         open={!!createdQrOrder}
         onClose={() => setCreatedQrOrder(null)}
-        eyebrow="✓ RESI SERVIS TERDAFTAR"
+        eyebrow="RESI SERVIS TERDAFTAR"
         title={createdQrOrder?.receiptNo || ""}
         borderAccent="dark"
       >
         {createdQrOrder && (
           <div className="space-y-4">
-            <div className="thermal-receipt rounded-xl bg-[#F9FAFB] border border-[#E5E7EB] p-4 flex items-center gap-4">
+            <div className="thermal-receipt rounded-md bg-[#F4F5F6] border border-[#D8DCE3] p-4 flex items-center gap-4">
               {qrDataUrl && (
                 <img
                   src={qrDataUrl}
                   alt="QR Pelacakan Resi"
-                  className="w-28 h-28 rounded-lg border border-[#E5E7EB] bg-white p-1 shrink-0"
+                  width={112}
+                  height={112}
+                  className="w-28 h-28 rounded-md border border-[#D8DCE3] bg-white p-1 shrink-0 block"
                 />
               )}
               <div className="text-xs space-y-1">
                 <p className="font-bold text-sm text-[#111318]">
-                  {createdQrOrder.motor.customer.name} •{" "}
-                  {createdQrOrder.motor.plateNumber}
+                  {createdQrOrder.motor.customer.name} ·{" "}
+                  <span className="font-mono">{createdQrOrder.motor.plateNumber}</span>
                 </p>
-                <p className="text-[#4B5563]">
+                <p className="text-[#525866]">
                   {createdQrOrder.motor.vehicleType}
                 </p>
-                <p className="text-[#6B7280]">{createdQrOrder.branch.name}</p>
-                <p className="text-[#856100] font-semibold pt-1">
+                <p className="text-[#525866]">{createdQrOrder.branch.name}</p>
+                <p className="text-[#7C5A00] font-semibold pt-1">
                   Scan QR untuk pantau progres 5 tahap tanpa login.
                 </p>
               </div>
@@ -521,12 +605,12 @@ export default function AdminManajemenServisPage() {
                 )}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex-1 inline-flex items-center justify-center gap-1.5 h-10 rounded-lg bg-[#16A34A] text-white text-xs font-bold"
+                className="flex-1 inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 rounded-md bg-[#147236] hover:bg-[#115E2D] text-white text-xs font-bold transition-[background-color] duration-150"
               >
-                <MessageCircle className="w-4 h-4" /> Kirim Resi via WA
+                <MessageCircle className="w-4 h-4" aria-hidden="true" /> Kirim Resi via WA
               </a>
               <Button variant="dark" onClick={() => window.print()}>
-                <Printer className="w-4 h-4" /> Cetak Thermal
+                <Printer className="w-4 h-4" aria-hidden="true" /> Cetak Thermal
               </Button>
               <Button variant="gold" onClick={() => setCreatedQrOrder(null)}>
                 Selesai
@@ -536,7 +620,6 @@ export default function AdminManajemenServisPage() {
         )}
       </Modal>
 
-      {/* Modal Riwayat Servis Plat Nomor */}
       <Modal
         open={historyModalOpen}
         onClose={() => setHistoryModalOpen(false)}
@@ -549,7 +632,7 @@ export default function AdminManajemenServisPage() {
       >
         {historyData && (
           <div className="space-y-4">
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <Button
                 variant={historyData.found ? "dark" : "outline"}
                 size="sm"
@@ -571,13 +654,16 @@ export default function AdminManajemenServisPage() {
             </div>
 
             {!historyData.found ? (
-              <div className="rounded-xl bg-[#EFF6FF] border border-[#93C5FD] p-6 text-center space-y-2">
-                <p className="font-heading font-bold text-[#1D4ED8] text-base">
+              <div className="rounded-md bg-[#F4F5F6] border border-[#737A87] p-6 text-center space-y-2">
+                <p className="font-heading font-bold text-[#111318] text-base">
                   {historyData.message || "Pelanggan baru, riwayat kosong"}
                 </p>
-                <p className="text-xs text-[#1E40AF]">
-                  Nomor plat {historyData.plateNumber} belum pernah tercatat
-                  servis di 4 cabang Peby Motor Central.
+                <p className="text-xs text-[#525866]">
+                  Nomor plat{" "}
+                  <span className="font-mono font-semibold">
+                    {historyData.plateNumber}
+                  </span>{" "}
+                  belum pernah tercatat servis di 4 cabang Peby Motor Central.
                 </p>
               </div>
             ) : (
@@ -585,16 +671,16 @@ export default function AdminManajemenServisPage() {
                 {historyData.history.map((h) => (
                   <div
                     key={h.id}
-                    className="rounded-xl bg-[#F3F4F6] p-3.5 text-xs space-y-1"
+                    className="rounded-md bg-[#F4F5F6] border border-[#D8DCE3] p-3.5 text-xs space-y-1"
                   >
-                    <p className="font-bold text-[#856100]">
-                      {formatDateId(h.enteredAt)} ({h.branch.name}) • {h.receiptNo}
+                    <p className="font-mono font-bold text-[#7C5A00] tabular-nums">
+                      {formatDateId(h.enteredAt)} ({h.branch.name}) · {h.receiptNo}
                     </p>
                     <p className="font-semibold text-[#111318]">
                       {h.damageNotes || h.complaint}
                     </p>
-                    <p className="text-[#6B7280]">
-                      Mekanik: {h.mechanic?.fullName || "-"} •{" "}
+                    <p className="font-mono text-[#525866] tabular-nums">
+                      Mekanik: {h.mechanic?.fullName || "-"} ·{" "}
                       {formatRupiah(h.totalCost)}
                     </p>
                   </div>

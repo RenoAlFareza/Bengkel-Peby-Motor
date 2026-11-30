@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useId, useState } from "react";
 import { ArrowUpDown, Download, Printer } from "lucide-react";
 import { BranchBadge, StatusBadge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -33,6 +33,9 @@ interface DetailServisData {
 }
 
 export default function OwnerLaporanServisPage() {
+  const branchSelectId = useId();
+  const statusSelectId = useId();
+
   const [branchId, setBranchId] = useState("all");
   const [status, setStatus] = useState("ALL");
   const [sortBy, setSortBy] = useState<"date" | "totalCost">("date");
@@ -91,10 +94,10 @@ export default function OwnerLaporanServisPage() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="font-heading text-2xl font-bold">
+          <h1 className="font-heading text-2xl font-bold text-[#111318]">
             Laporan Rekam Servis Kendaraan
           </h1>
-          <p className="text-sm text-[#6B7280]">
+          <p className="text-sm text-[#525866]">
             Rekap seluruh kendaraan yang diservis beserta mekanik, status
             pengerjaan, dan total biaya.
           </p>
@@ -102,28 +105,32 @@ export default function OwnerLaporanServisPage() {
         <div className="flex items-center gap-2 no-print">
           <a
             href="/api/owner/reports/export?type=services"
-            className="inline-flex items-center gap-2 px-3.5 h-9 rounded-lg bg-white border border-[#D1D5DB] text-xs font-semibold hover:bg-[#F9FAFB]"
+            className="inline-flex items-center gap-2 px-3.5 min-h-[44px] sm:min-h-9 rounded-md bg-white border border-[#737A87] text-xs font-semibold text-[#111318] hover:bg-[#F4F5F6]"
           >
-            <Download className="w-3.5 h-3.5" /> Export Excel
+            <Download className="w-3.5 h-3.5" aria-hidden="true" /> Export Excel
           </a>
           <Button variant="dark" size="sm" onClick={() => window.print()}>
-            <Printer className="w-3.5 h-3.5" /> Cetak / PDF
+            <Printer className="w-3.5 h-3.5" aria-hidden="true" /> Cetak / PDF
           </Button>
         </div>
       </div>
 
       <form
         onSubmit={handleSubmit}
-        className="rounded-2xl bg-white border border-[#E5E7EB] p-4 flex flex-wrap items-end gap-3 no-print"
+        className="rounded-lg bg-white border border-[#D8DCE3] p-4 flex flex-wrap items-end gap-3 no-print"
       >
         <div>
-          <label className="block text-[11px] font-semibold text-[#6B7280] mb-1">
+          <label
+            htmlFor={branchSelectId}
+            className="block text-[11px] font-semibold text-[#525866] mb-1"
+          >
             Cabang
           </label>
           <select
+            id={branchSelectId}
             value={branchId}
             onChange={(e) => setBranchId(e.target.value)}
-            className="h-9 px-3 rounded-lg border border-[#D1D5DB] text-xs bg-white"
+            className="min-h-[44px] sm:min-h-9 px-3 rounded-md border border-[#737A87] text-base sm:text-xs bg-white"
           >
             <option value="all">Semua Cabang</option>
             {branches.map((b) => (
@@ -134,13 +141,17 @@ export default function OwnerLaporanServisPage() {
           </select>
         </div>
         <div>
-          <label className="block text-[11px] font-semibold text-[#6B7280] mb-1">
+          <label
+            htmlFor={statusSelectId}
+            className="block text-[11px] font-semibold text-[#525866] mb-1"
+          >
             Status Pengerjaan
           </label>
           <select
+            id={statusSelectId}
             value={status}
             onChange={(e) => setStatus(e.target.value)}
-            className="h-9 px-3 rounded-lg border border-[#D1D5DB] text-xs bg-white"
+            className="min-h-[44px] sm:min-h-9 px-3 rounded-md border border-[#737A87] text-base sm:text-xs bg-white"
           >
             <option value="ALL">Semua Status</option>
             <option value="ANTREAN">1. Antrean</option>
@@ -155,66 +166,68 @@ export default function OwnerLaporanServisPage() {
         </Button>
       </form>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="rounded-xl bg-white border border-[#E5E7EB] p-4">
-          <p className="text-[11px] font-bold text-[#6B7280] uppercase">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-px bg-[#D8DCE3] border border-[#D8DCE3] rounded-lg overflow-hidden">
+        <div className="bg-white p-4">
+          <p className="font-mono text-[11px] font-bold text-[#525866] uppercase">
             TOTAL SERVIS TERCATAT
           </p>
-          <p className="font-heading text-2xl font-bold mt-1">
+          <p className="font-mono text-2xl font-bold mt-1 tabular-nums">
             {summary.totalCount} Unit
           </p>
         </div>
-        <div className="rounded-xl bg-white border border-[#E5E7EB] p-4">
-          <p className="text-[11px] font-bold text-[#6B7280] uppercase">
+        <div className="bg-white p-4">
+          <p className="font-mono text-[11px] font-bold text-[#525866] uppercase">
             SELESAI / SIAP DIAMBIL
           </p>
-          <p className="font-heading text-2xl font-bold mt-1 text-[#047857]">
+          <p className="font-mono text-2xl font-bold mt-1 text-[#14532D] tabular-nums">
             {summary.doneCount} Unit
           </p>
         </div>
-        <div className="rounded-xl bg-white border border-[#E5E7EB] p-4">
-          <p className="text-[11px] font-bold text-[#6B7280] uppercase">
+        <div className="bg-white p-4">
+          <p className="font-mono text-[11px] font-bold text-[#525866] uppercase">
             TOTAL JASA &amp; PART SERVIS
           </p>
-          <p className="font-heading text-2xl font-bold mt-1">
+          <p className="font-mono text-2xl font-bold mt-1 tabular-nums">
             {formatRupiah(summary.totalRevenue)}
           </p>
         </div>
       </div>
 
-      <div className="rounded-2xl bg-white border border-[#E5E7EB] overflow-hidden">
+      <div className="rounded-lg bg-white border border-[#D8DCE3] overflow-hidden min-w-0">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs sm:text-sm">
-            <thead className="bg-[#F3F4F6] text-[11px] font-bold text-[#4B5563] uppercase">
+            <thead className="bg-[#ECEEF2] font-mono text-[11px] font-bold text-[#525866] uppercase">
               <tr>
-                <th className="px-4 py-3">NO. RESI</th>
+                <th className="px-4 py-3 sticky left-0 z-10 bg-[#ECEEF2] whitespace-nowrap">
+                  NO. RESI
+                </th>
                 <th className="px-4 py-3">CABANG</th>
                 <th className="px-4 py-3">CUSTOMER &amp; PLAT</th>
                 <th className="px-4 py-3">TIPE MOTOR</th>
                 <th className="px-4 py-3">MEKANIK</th>
                 <th className="px-4 py-3">STATUS</th>
-                <th className="px-4 py-3 text-right">
+                <th className="px-4 py-3 text-right whitespace-nowrap">
                   <button
                     type="button"
                     onClick={() => {
                       setSortBy("totalCost");
                       setSortDir((d) => (d === "asc" ? "desc" : "asc"));
                     }}
-                    className="inline-flex items-center gap-1 cursor-pointer ml-auto"
+                    className="inline-flex items-center gap-1 cursor-pointer ml-auto min-h-[32px]"
                   >
-                    TOTAL BIAYA <ArrowUpDown className="w-3 h-3" />
+                    TOTAL BIAYA <ArrowUpDown className="w-3 h-3" aria-hidden="true" />
                   </button>
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E5E7EB]">
+            <tbody className="divide-y divide-[#D8DCE3]">
               {rows.map((r) => (
-                <tr key={r.id} className="hover:bg-[#F9FAFB]">
-                  <td className="px-4 py-3">
+                <tr key={r.id} className="hover:bg-[#F4F5F6]">
+                  <td className="px-4 py-3 sticky left-0 z-10 bg-white whitespace-nowrap">
                     <button
                       type="button"
                       onClick={() => openDetail(r.id)}
-                      className="font-semibold text-[#856100] underline cursor-pointer"
+                      className="font-mono font-semibold text-[#7C5A00] underline underline-offset-2 cursor-pointer"
                     >
                       {r.receiptNo}
                     </button>
@@ -223,18 +236,19 @@ export default function OwnerLaporanServisPage() {
                     <BranchBadge code={r.branch.code} />
                   </td>
                   <td className="px-4 py-3">
-                    {r.motor.customer.name} • {r.motor.plateNumber}
+                    {r.motor.customer.name} ·{" "}
+                    <span className="font-mono">{r.motor.plateNumber}</span>
                   </td>
-                  <td className="px-4 py-3 text-[#4B5563]">
+                  <td className="px-4 py-3 text-[#525866]">
                     {r.motor.vehicleType}
                   </td>
-                  <td className="px-4 py-3 text-[#4B5563]">
+                  <td className="px-4 py-3 text-[#525866]">
                     {r.mechanic?.fullName || "Menunggu Mekanik"}
                   </td>
                   <td className="px-4 py-3">
                     <StatusBadge status={r.status} />
                   </td>
-                  <td className="px-4 py-3 text-right font-semibold">
+                  <td className="px-4 py-3 text-right font-mono font-semibold tabular-nums whitespace-nowrap">
                     {formatRupiah(r.totalCost)}
                   </td>
                 </tr>
@@ -249,7 +263,7 @@ export default function OwnerLaporanServisPage() {
             description="Coba ubah filter cabang atau status untuk melihat rekam servis."
           />
         ) : (
-          <div className="bg-[#FDF8E6] px-4 py-3 flex items-center justify-between text-xs sm:text-sm font-bold text-[#856100]">
+          <div className="bg-[#FEF8E2] border-t border-[#D8DCE3] px-4 py-3 flex flex-wrap items-center justify-between gap-2 font-mono text-xs sm:text-sm font-bold text-[#7C5A00] tabular-nums">
             <span>REKAP {rows.length} KENDARAAN HALAMAN INI</span>
             <span className="text-[#111318]">
               Total Biaya: {formatRupiah(summary.pageTotalCost)}
@@ -258,7 +272,7 @@ export default function OwnerLaporanServisPage() {
         )}
       </div>
 
-      <div className="flex items-center justify-between text-xs text-[#6B7280] no-print">
+      <div className="flex items-center justify-between font-mono text-xs text-[#525866] tabular-nums no-print">
         <span>
           Halaman {page} dari {totalPages}
         </span>
@@ -266,6 +280,7 @@ export default function OwnerLaporanServisPage() {
           <Button
             variant="outline"
             size="sm"
+            aria-label="Halaman sebelumnya"
             disabled={page <= 1}
             onClick={() => setPage((p) => Math.max(1, p - 1))}
           >
@@ -274,6 +289,7 @@ export default function OwnerLaporanServisPage() {
           <Button
             variant="outline"
             size="sm"
+            aria-label="Halaman berikutnya"
             disabled={page >= totalPages}
             onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
           >
@@ -289,16 +305,19 @@ export default function OwnerLaporanServisPage() {
         title={detailData ? `${detailData.receiptNo} — ${detailData.motor.plateNumber}` : ""}
         subtitle={
           detailData
-            ? `${detailData.motor.vehicleType} • ${detailData.motor.customer.name} • ${detailData.branch.name}`
+            ? `${detailData.motor.vehicleType} · ${detailData.motor.customer.name} · ${detailData.branch.name}`
             : ""
         }
       >
         {detailData && (
           <div className="space-y-4">
-            <div className="rounded-xl bg-[#F9FAFB] border border-[#E5E7EB] p-4 space-y-2 text-xs sm:text-sm">
+            <div className="rounded-md bg-[#F4F5F6] border border-[#D8DCE3] p-4 space-y-2 text-xs sm:text-sm">
               <p>
-                <strong>Masuk:</strong> {formatDateTimeId(detailData.enteredAt)} •{" "}
-                <strong>Mekanik:</strong>{" "}
+                <strong>Masuk:</strong>{" "}
+                <span className="font-mono tabular-nums">
+                  {formatDateTimeId(detailData.enteredAt)}
+                </span>{" "}
+                · <strong>Mekanik:</strong>{" "}
                 {detailData.mechanic?.fullName || "Belum ditugaskan"}
               </p>
               <p>
@@ -309,24 +328,26 @@ export default function OwnerLaporanServisPage() {
                   <strong>Kerusakan / Temuan:</strong> {detailData.damageNotes}
                 </p>
               )}
-              <div className="pt-2 border-t border-[#E5E7EB] space-y-1.5">
+              <div className="pt-2 border-t border-[#D8DCE3] space-y-1.5">
                 {detailData.parts.map((p) => (
-                  <div key={p.id} className="flex justify-between">
+                  <div key={p.id} className="flex justify-between gap-4">
                     <span>
                       {p.qty}× {p.nameSnapshot}
                     </span>
-                    <span className="font-semibold">
+                    <span className="font-mono font-semibold tabular-nums shrink-0">
                       {formatRupiah(p.lineTotal)}
                     </span>
                   </div>
                 ))}
-                <div className="flex justify-between text-[#6B7280]">
+                <div className="flex justify-between text-[#525866]">
                   <span>Jasa Servis</span>
-                  <span>{formatRupiah(detailData.laborFee)}</span>
+                  <span className="font-mono tabular-nums">
+                    {formatRupiah(detailData.laborFee)}
+                  </span>
                 </div>
-                <div className="flex justify-between font-bold text-base pt-2 border-t border-[#E5E7EB]">
+                <div className="flex justify-between font-bold text-base pt-2 border-t border-[#D8DCE3]">
                   <span>TOTAL BIAYA</span>
-                  <span className="text-[#856100]">
+                  <span className="font-mono text-[#7C5A00] tabular-nums">
                     {formatRupiah(detailData.totalCost)}
                   </span>
                 </div>

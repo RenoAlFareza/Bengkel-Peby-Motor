@@ -2,16 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import {
-  AlertTriangle,
-  BarChart3,
-  Check,
-  Filter,
-  Package,
-  Receipt,
-  RotateCcw,
-  Wrench,
-} from "lucide-react";
+import { AlertTriangle, Check, Filter, RotateCcw } from "lucide-react";
 import {
   Bar,
   BarChart,
@@ -94,11 +85,11 @@ export default function OwnerDashboardPage() {
 
   if (err) {
     return (
-      <div className="bg-white rounded-2xl border border-[#B42318] p-10 text-center space-y-4 max-w-lg mx-auto">
-        <AlertTriangle className="w-10 h-10 text-[#B42318] mx-auto" />
+      <div className="bg-white rounded-lg border border-[#B42318] p-10 text-center space-y-4 max-w-lg mx-auto">
+        <AlertTriangle className="w-10 h-10 text-[#B42318] mx-auto" aria-hidden="true" />
         <h2 className="font-heading text-lg font-bold">{err}</h2>
         <Button variant="gold" onClick={() => loadData(branchId)}>
-          <RotateCcw className="w-4 h-4" /> Muat Ulang Dashboard
+          <RotateCcw className="w-4 h-4" aria-hidden="true" /> Muat Ulang Dashboard
         </Button>
       </div>
     );
@@ -107,10 +98,13 @@ export default function OwnerDashboardPage() {
   if (loading || !data) {
     return (
       <div className="space-y-4">
-        <div className="h-24 rounded-2xl bg-white animate-pulse" />
+        <div className="h-24 rounded-lg bg-white border border-[#D8DCE3] animate-pulse" />
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="h-32 rounded-2xl bg-white animate-pulse" />
+            <div
+              key={i}
+              className="h-28 rounded-lg bg-white border border-[#D8DCE3] animate-pulse"
+            />
           ))}
         </div>
       </div>
@@ -130,160 +124,140 @@ export default function OwnerDashboardPage() {
 
   return (
     <div className="space-y-6">
-      {/* Header + Filter Trigger */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="font-heading text-2xl sm:text-3xl font-bold text-[#111318]">
             Dashboard Operasional 4 Cabang
           </h1>
-          <p className="text-sm text-[#6B7280] mt-0.5">
+          <p className="text-sm text-[#525866] mt-0.5 prose-measure">
             Ringkasan real-time transaksi spare part, posisi stok, target omzet,
             dan antrean servis.
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2.5 shrink-0">
           <button
             type="button"
             onClick={() => setFilterOpen(true)}
-            className="inline-flex items-center gap-2 px-4 h-10 rounded-lg bg-white border border-[#E5C13B] text-xs font-bold text-[#111318] hover:bg-[#FDF8E6] cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 min-h-[44px] sm:min-h-10 rounded-md bg-white border border-[#737A87] text-xs font-bold text-[#111318] hover:bg-[#FEF8E2] hover:border-[#7C5A00] transition-[background-color,border-color] duration-150 cursor-pointer"
           >
-            <Filter className="w-3.5 h-3.5 text-[#856100]" />
+            <Filter className="w-3.5 h-3.5 text-[#7C5A00]" aria-hidden="true" />
             <span>Cabang: {selectedLabel} ▾</span>
           </button>
         </div>
       </div>
 
-      {/* 4 KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        <div className="rounded-2xl bg-white border border-[#E5E7EB] p-5 space-y-3">
-          <div className="flex items-center justify-between">
-            <span className="w-9 h-9 rounded-lg bg-[#FDF8E6] text-[#856100] flex items-center justify-center">
-              <BarChart3 className="w-4 h-4" />
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-px bg-[#D8DCE3] border border-[#D8DCE3] rounded-lg overflow-hidden">
+        <div className="bg-white p-5 space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <span className="font-mono text-[11px] font-bold uppercase tracking-[0.06em] text-[#525866]">
+              TOTAL OMZET TERCATAT
             </span>
-            <span className="px-2.5 py-0.5 rounded-full bg-[#ECFDF5] text-[#047857] text-xs font-bold">
+            <span className="px-2 py-0.5 rounded-sm bg-[#ECFDF5] border border-[#147236]/40 text-[#14532D] font-mono text-[10px] font-semibold">
               Live Sync
             </span>
           </div>
-          <div>
-            <p className="text-[11px] font-bold uppercase tracking-wider text-[#6B7280]">
-              TOTAL OMZET TERCATAT
-            </p>
-            <p className="font-heading text-2xl font-bold text-[#111318] mt-1">
-              {formatRupiah(data.kpis.totalRevenue)}
-            </p>
-          </div>
+          <p className="font-mono text-2xl font-bold text-[#111318] tabular-nums">
+            {formatRupiah(data.kpis.totalRevenue)}
+          </p>
         </div>
 
-        <div className="rounded-2xl bg-white border border-[#E5E7EB] p-5 space-y-3">
-          <div className="flex items-center justify-between">
-            <span className="w-9 h-9 rounded-lg bg-[#EFF6FF] text-[#1D4ED8] flex items-center justify-center">
-              <Receipt className="w-4 h-4" />
+        <div className="bg-white p-5 space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <span className="font-mono text-[11px] font-bold uppercase tracking-[0.06em] text-[#525866]">
+              TRANSAKSI SPARE PART
             </span>
-            <span className="px-2.5 py-0.5 rounded-full bg-[#ECFDF5] text-[#047857] text-xs font-bold">
+            <span className="px-2 py-0.5 rounded-sm bg-[#ECEEF2] text-[#111318] font-mono text-[10px] font-semibold">
               POS Aktif
             </span>
           </div>
-          <div>
-            <p className="text-[11px] font-bold uppercase tracking-wider text-[#6B7280]">
-              TRANSAKSI SPARE PART
-            </p>
-            <p className="font-heading text-2xl font-bold text-[#111318] mt-1">
-              {data.kpis.posCount} Nota
-            </p>
-          </div>
+          <p className="font-mono text-2xl font-bold text-[#111318] tabular-nums">
+            {data.kpis.posCount} Nota
+          </p>
         </div>
 
-        <div className="rounded-2xl bg-white border border-[#E5E7EB] p-5 space-y-3">
-          <div className="flex items-center justify-between">
-            <span className="w-9 h-9 rounded-lg bg-[#ECFDF5] text-[#047857] flex items-center justify-center">
-              <Wrench className="w-4 h-4" />
+        <div className="bg-white p-5 space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <span className="font-mono text-[11px] font-bold uppercase tracking-[0.06em] text-[#525866]">
+              SERVIS MOTOR AKTIF
             </span>
-            <span className="px-2.5 py-0.5 rounded-full bg-[#EFF6FF] text-[#1D4ED8] text-xs font-bold">
+            <span className="px-2 py-0.5 rounded-sm bg-[#ECEEF2] text-[#111318] font-mono text-[10px] font-semibold tabular-nums">
               {data.kpis.doneServiceCount} Selesai
             </span>
           </div>
-          <div>
-            <p className="text-[11px] font-bold uppercase tracking-wider text-[#6B7280]">
-              SERVIS MOTOR AKTIF
-            </p>
-            <p className="font-heading text-2xl font-bold text-[#111318] mt-1">
-              {data.kpis.activeServiceCount} Unit
-            </p>
-          </div>
+          <p className="font-mono text-2xl font-bold text-[#111318] tabular-nums">
+            {data.kpis.activeServiceCount} Unit
+          </p>
         </div>
 
-        <div className="rounded-2xl bg-white border border-[#E5E7EB] p-5 space-y-3">
-          <div className="flex items-center justify-between">
-            <span className="w-9 h-9 rounded-lg bg-[#FEF3C7] text-[#92400E] flex items-center justify-center">
-              <Package className="w-4 h-4" />
+        <div className="bg-white p-5 space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <span className="font-mono text-[11px] font-bold uppercase tracking-[0.06em] text-[#525866]">
+              ALERT STOK MENIPIS
             </span>
-            <span className="px-2.5 py-0.5 rounded-full bg-[#FEF3C7] text-[#92400E] text-xs font-bold">
+            <span className="px-2 py-0.5 rounded-sm bg-[#FEF3C7] text-[#7C5A00] font-mono text-[10px] font-semibold tabular-nums">
               &lt; 5 Unit
             </span>
           </div>
-          <div>
-            <p className="text-[11px] font-bold uppercase tracking-wider text-[#6B7280]">
-              ALERT STOK MENIPIS
-            </p>
-            <p className="font-heading text-2xl font-bold text-[#111318] mt-1">
-              {data.kpis.lowStockCount} SKU
-            </p>
-          </div>
+          <p className="font-mono text-2xl font-bold text-[#7C5A00] tabular-nums">
+            {data.kpis.lowStockCount} SKU
+          </p>
         </div>
       </div>
 
-      {/* Performa 4 Cabang */}
       <div className="space-y-3">
         <h2 className="font-heading text-lg font-bold text-[#111318]">
           Performa &amp; Pencapaian Target Per Cabang
         </h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-px bg-[#D8DCE3] border border-[#D8DCE3] rounded-lg overflow-hidden">
           {data.branchCards.map((bc) => (
             <div
               key={bc.id}
-              onClick={() => setBranchId(branchId === bc.id ? "all" : bc.id)}
-              className={`rounded-2xl bg-white border p-5 space-y-3 cursor-pointer transition-all ${
-                bc.isSelected
-                  ? "border-[#E5E7EB] hover:border-[#E5C13B]"
-                  : "border-[#E5E7EB] opacity-55"
+              className={`bg-white p-5 flex flex-col justify-between gap-3 transition-opacity duration-150 ${
+                bc.isSelected ? "opacity-100" : "opacity-60"
               }`}
             >
-              <div className="flex items-center justify-between gap-2">
-                <p className="text-xs font-bold text-[#856100] truncate">
-                  {bc.name}
+              <button
+                type="button"
+                onClick={() => setBranchId(branchId === bc.id ? "all" : bc.id)}
+                className="text-left space-y-2.5 cursor-pointer rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7C5A00]"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono text-xs font-bold text-[#7C5A00] truncate">
+                    {bc.name}
+                  </span>
+                  <span className="font-mono text-[11px] font-bold text-[#14532D] shrink-0">
+                    Buka
+                  </span>
+                </div>
+                <p className="font-mono text-xl font-bold text-[#111318] tabular-nums">
+                  {formatRupiah(bc.revenue)}
                 </p>
-                <span className="text-[11px] font-bold text-[#047857] shrink-0">
-                  ● Buka
-                </span>
-              </div>
-              <p className="font-heading text-xl font-bold text-[#111318]">
-                {formatRupiah(bc.revenue)}
-              </p>
-              <p className="text-xs text-[#6B7280]">
-                {bc.activeServices} Servis Aktif • {bc.posCount} Nota POS
-              </p>
-              <div className="w-full h-2 rounded-full bg-[#F3F4F6] overflow-hidden">
-                <div
-                  className="h-full rounded-full bg-[#E5C13B]"
-                  style={{ width: `${Math.max(12, bc.targetPct)}%` }}
-                />
-              </div>
-              <div className="flex items-center justify-between pt-1">
+                <p className="font-mono text-xs text-[#525866] tabular-nums">
+                  {bc.activeServices} Servis · {bc.posCount} Nota POS
+                </p>
+                <div className="w-full h-1.5 rounded-sm bg-[#ECEEF2] overflow-hidden">
+                  <div
+                    className="h-full bg-[#E5C13B]"
+                    style={{ width: `${Math.max(12, bc.targetPct)}%` }}
+                  />
+                </div>
+              </button>
+
+              <div className="flex items-center justify-between pt-2 border-t border-[#ECEEF2] gap-2">
                 <Link
                   href="/owner/laporan/stok"
-                  onClick={(e) => e.stopPropagation()}
-                  className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
+                  className={`px-2 py-0.5 rounded-sm font-mono text-[11px] font-bold tabular-nums underline-offset-2 hover:underline ${
                     bc.lowStockCount > 0
-                      ? "bg-[#FEF3C7] text-[#92400E]"
-                      : "bg-[#ECFDF5] text-[#047857]"
+                      ? "bg-[#FEF3C7] text-[#7C5A00]"
+                      : "bg-[#ECFDF5] text-[#14532D]"
                   }`}
                 >
                   {bc.lowStockCount > 0
                     ? `${bc.lowStockCount} SKU Menipis`
                     : "Stok Aman"}
                 </Link>
-                <span className="text-xs font-semibold text-[#4B5563]">
+                <span className="font-mono text-xs font-semibold text-[#525866] tabular-nums">
                   Target {formatShortIdr(bc.monthlyTarget)}
                 </span>
               </div>
@@ -292,19 +266,18 @@ export default function OwnerDashboardPage() {
         </div>
       </div>
 
-      {/* Chart + Right Summary */}
       <div className="grid lg:grid-cols-12 gap-5">
-        <div className="lg:col-span-7 rounded-2xl bg-white border border-[#E5E7EB] p-6 space-y-4">
+        <div className="lg:col-span-7 min-w-0 rounded-lg bg-white border border-[#D8DCE3] p-5 sm:p-6 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 className="font-heading text-lg font-bold text-[#111318]">
                 Tren Pendapatan Mingguan
               </h3>
-              <p className="text-xs text-[#6B7280]">
+              <p className="text-xs text-[#525866]">
                 Data gabungan penjualan spare part &amp; jasa servis (Juta Rp)
               </p>
             </div>
-            <div className="flex items-center gap-4 text-xs font-semibold">
+            <div className="flex items-center gap-4 text-xs font-semibold text-[#111318]">
               <span className="flex items-center gap-1.5">
                 <span className="w-3 h-3 rounded-xs bg-[#E5C13B]" /> Spare Part
               </span>
@@ -314,63 +287,76 @@ export default function OwnerDashboardPage() {
             </div>
           </div>
 
-          <div className="h-72 w-full">
+          <div className="h-72 w-full min-w-0">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={data.weeklyTrend}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" vertical={false} />
-                <XAxis dataKey="week" tick={{ fontSize: 12, fill: "#6B7280" }} />
+                <CartesianGrid
+                  strokeDasharray="3 3"
+                  stroke="#D8DCE3"
+                  vertical={false}
+                />
+                <XAxis dataKey="week" tick={{ fontSize: 12, fill: "#525866" }} />
                 <YAxis
-                  tick={{ fontSize: 12, fill: "#6B7280" }}
+                  tick={{ fontSize: 12, fill: "#525866" }}
                   tickFormatter={(v) => `${v}jt`}
                 />
                 <Tooltip
                   formatter={(val) => [`Rp ${val} jt`, ""]}
                   contentStyle={{
-                    backgroundColor: "#111318",
-                    color: "#FFFFFF",
-                    borderRadius: "8px",
-                    border: "none",
+                    backgroundColor: "#101012",
+                    color: "#F4F4F5",
+                    borderRadius: "6px",
+                    border: "1px solid #272A33",
                     fontSize: "12px",
                   }}
                 />
-                <Bar dataKey="sparePart" name="Spare Part" fill="#E5C13B" radius={[6, 6, 0, 0]} />
-                <Bar dataKey="jasaServis" name="Jasa Servis" fill="#111318" radius={[6, 6, 0, 0]} />
+                <Bar
+                  dataKey="sparePart"
+                  name="Spare Part"
+                  fill="#E5C13B"
+                  radius={[4, 4, 0, 0]}
+                />
+                <Bar
+                  dataKey="jasaServis"
+                  name="Jasa Servis"
+                  fill="#111318"
+                  radius={[4, 4, 0, 0]}
+                />
               </BarChart>
             </ResponsiveContainer>
           </div>
         </div>
 
-        <div className="lg:col-span-5 space-y-5">
-          {/* Proporsi */}
-          <div className="rounded-2xl bg-white border border-[#E5E7EB] p-5 space-y-3">
+        <div className="lg:col-span-5 min-w-0 space-y-5">
+          <div className="rounded-lg bg-white border border-[#D8DCE3] p-5 space-y-3">
             <h3 className="font-heading text-base font-bold text-[#111318]">
               Proporsi Pendapatan
             </h3>
-            <div className="w-full h-3 rounded-full bg-[#111318] overflow-hidden flex">
+            <div className="w-full h-3 rounded-sm bg-[#111318] overflow-hidden flex">
               <div
                 className="h-full bg-[#E5C13B]"
                 style={{ width: `${partPct}%` }}
               />
             </div>
-            <p className="text-xs text-[#4B5563]">
-              Spare Part: <strong>{partPct}%</strong> ({formatRupiah(data.kpis.partRevenue)})
-              {" • "}Jasa &amp; Servis: <strong>{srvPct}%</strong> (
+            <p className="font-mono text-xs text-[#525866] tabular-nums">
+              Spare Part: <strong className="text-[#111318]">{partPct}%</strong> (
+              {formatRupiah(data.kpis.partRevenue)}) · Jasa:{" "}
+              <strong className="text-[#111318]">{srvPct}%</strong> (
               {formatRupiah(data.kpis.serviceRevenue)})
             </p>
           </div>
 
-          {/* Audit Logs */}
-          <div className="rounded-2xl bg-white border border-[#E5E7EB] p-5 space-y-3">
+          <div className="rounded-lg bg-white border border-[#D8DCE3] p-5 space-y-3">
             <h3 className="font-heading text-base font-bold text-[#111318]">
               Aktivitas &amp; Log Audit Lintas Cabang
             </h3>
-            <div className="space-y-3">
+            <div className="divide-y divide-[#ECEEF2]">
               {data.auditLogs.map((log) => (
-                <div key={log.id} className="flex items-start gap-2.5 text-xs">
+                <div key={log.id} className="py-2.5 first:pt-0 last:pb-0 flex items-start gap-2.5 text-xs">
                   <BranchBadge code={log.branchCode} />
-                  <div>
+                  <div className="min-w-0">
                     <p className="text-[#111318] font-medium">{log.message}</p>
-                    <p className="text-[11px] text-[#9CA3AF]">
+                    <p className="font-mono text-[11px] text-[#525866] tabular-nums mt-0.5">
                       {formatDateTimeId(log.time)}
                     </p>
                   </div>
@@ -381,7 +367,6 @@ export default function OwnerDashboardPage() {
         </div>
       </div>
 
-      {/* Modal Filter Cabang (UC #8 incl. Tampilkan Semua) */}
       <Modal
         open={filterOpen}
         onClose={() => setFilterOpen(false)}
@@ -395,14 +380,14 @@ export default function OwnerDashboardPage() {
               setBranchId("all");
               setFilterOpen(false);
             }}
-            className={`w-full flex items-center justify-between px-4 py-3 rounded-lg text-sm font-semibold cursor-pointer ${
+            className={`w-full min-h-[44px] flex items-center justify-between px-4 py-2.5 rounded-md text-sm font-semibold cursor-pointer ${
               branchId === "all"
-                ? "bg-[#FDF8E6] text-[#856100] border border-[#E5C13B]"
-                : "bg-[#F3F4F6] text-[#111318]"
+                ? "bg-[#FEF8E2] text-[#7C5A00] border border-[#D9B126]"
+                : "bg-[#F4F5F6] text-[#111318] border border-transparent hover:border-[#737A87]"
             }`}
           >
             <span>Tampilkan Semua (4 Cabang)</span>
-            {branchId === "all" && <Check className="w-4 h-4" />}
+            {branchId === "all" && <Check className="w-4 h-4" aria-hidden="true" />}
           </button>
 
           {data.branches.map((b) => (
@@ -413,14 +398,14 @@ export default function OwnerDashboardPage() {
                 setBranchId(b.id);
                 setFilterOpen(false);
               }}
-              className={`w-full flex items-center justify-between px-4 py-3 rounded-lg text-sm font-semibold cursor-pointer ${
+              className={`w-full min-h-[44px] flex items-center justify-between px-4 py-2.5 rounded-md text-sm font-semibold cursor-pointer ${
                 branchId === b.id
-                  ? "bg-[#FDF8E6] text-[#856100] border border-[#E5C13B]"
-                  : "bg-[#F3F4F6] text-[#111318]"
+                  ? "bg-[#FEF8E2] text-[#7C5A00] border border-[#D9B126]"
+                  : "bg-[#F4F5F6] text-[#111318] border border-transparent hover:border-[#737A87]"
               }`}
             >
               <span>{b.name}</span>
-              {branchId === b.id && <Check className="w-4 h-4" />}
+              {branchId === b.id && <Check className="w-4 h-4" aria-hidden="true" />}
             </button>
           ))}
         </div>

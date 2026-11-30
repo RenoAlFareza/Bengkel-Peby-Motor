@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useId, useState } from "react";
 import Link from "next/link";
 import { CheckCircle2, Plus, Search, Trash2 } from "lucide-react";
 import { StatusBadge } from "@/components/ui/Badge";
@@ -17,6 +17,9 @@ interface MekanikOrder {
 }
 
 export default function MekanikWorkbenchPage() {
+  const notesId = useId();
+  const partSelectId = useId();
+
   const [userName, setUserName] = useState("Rian Saputra");
   const [branchName, setBranchName] = useState("Cabang 1 Depok");
   const [orders, setOrders] = useState<MekanikOrder[]>([]);
@@ -130,13 +133,12 @@ export default function MekanikWorkbenchPage() {
 
   return (
     <div className="space-y-4">
-      {/* Dark Header */}
-      <div className="bg-[#121317] text-white px-5 pt-6 pb-5 space-y-1">
-        <p className="text-[11px] font-bold tracking-wider uppercase text-[#E5C13B]">
-          MEKANIK WORKBENCH • {branchName.toUpperCase()}
+      <div className="bg-[#101012] text-[#F4F4F5] px-5 pt-6 pb-5 space-y-1 border-b border-[#272A33]">
+        <p className="font-mono text-[11px] font-bold tracking-[0.06em] uppercase text-[#E5C13B]">
+          MEKANIK WORKBENCH · {branchName.toUpperCase()}
         </p>
         <h1 className="font-heading text-2xl font-bold">Halo, {userName}</h1>
-        <p className="text-xs text-[#9CA3AF]">
+        <p className="font-mono text-xs text-[#9A9FA9] tabular-nums">
           {orders.filter((o) => o.status !== "SIAP_DIAMBIL").length} Motor
           antrean aktif hari ini
         </p>
@@ -144,27 +146,28 @@ export default function MekanikWorkbenchPage() {
 
       <div className="px-4 space-y-3.5">
         {banner && (
-          <div className="rounded-xl bg-[#ECFDF5] border border-[#16A34A] p-3 text-xs font-semibold text-[#047857] flex items-start gap-2">
-            <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
+          <div className="rounded-md bg-[#ECFDF5] border border-[#147236] p-3 text-xs font-semibold text-[#14532D] flex items-start gap-2">
+            <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
             <span>{banner}</span>
           </div>
         )}
 
-        {/* Quick Search Link to Riwayat Plat */}
         <Link
           href={`/mekanik/riwayat${
             current ? `?plate=${encodeURIComponent(current.motor.plateNumber)}` : ""
           }`}
-          className="flex items-center gap-2.5 px-3.5 h-11 rounded-xl bg-white border border-[#D1D5DB] text-xs text-[#6B7280]"
+          className="flex items-center gap-2.5 px-3.5 min-h-[44px] rounded-md bg-white border border-[#737A87] text-xs font-medium text-[#111318] hover:border-[#7C5A00]"
         >
-          <Search className="w-4 h-4" />
+          <Search className="w-4 h-4 text-[#525866]" aria-hidden="true" />
           <span>
-            Cari riwayat servis by plat nomor (
-            {current?.motor.plateNumber || "B 4821 KXY"})
+            Cari riwayat servis plat (
+            <span className="font-mono font-semibold">
+              {current?.motor.plateNumber || "B 4821 KXY"}
+            </span>
+            )
           </span>
         </Link>
 
-        {/* Queue Chips */}
         <div className="flex gap-2 overflow-x-auto pb-1">
           {orders.map((ord, idx) => (
             <button
@@ -175,10 +178,10 @@ export default function MekanikWorkbenchPage() {
                 setDamageDraft(ord.damageNotes || ord.complaint);
                 setBanner(null);
               }}
-              className={`px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap border cursor-pointer ${
+              className={`px-3.5 min-h-[44px] rounded-md font-mono text-xs font-bold whitespace-nowrap border transition-[background-color,color] duration-150 cursor-pointer ${
                 idx === activeIdx
-                  ? "bg-[#111318] text-[#E5C13B] border-[#111318]"
-                  : "bg-white text-[#4B5563] border-[#D1D5DB]"
+                  ? "bg-[#101012] text-[#E5C13B] border-[#101012]"
+                  : "bg-white text-[#111318] border-[#737A87]"
               }`}
             >
               {ord.motor.plateNumber}
@@ -186,17 +189,16 @@ export default function MekanikWorkbenchPage() {
           ))}
         </div>
 
-        {/* Active Card */}
         {current && (
           <div
-            className={`rounded-2xl bg-white border-[1.5px] p-4 space-y-4 ${
+            className={`rounded-lg bg-white border p-4 space-y-4 ${
               current.status === "QC" || current.status === "SIAP_DIAMBIL"
-                ? "border-[#16A34A]"
-                : "border-[#E5C13B]"
+                ? "border-[#147236]"
+                : "border-[#D9B126]"
             }`}
           >
-            <div className="flex items-center justify-between gap-2">
-              <span className="font-heading text-xl font-bold text-[#856100]">
+            <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#ECEEF2]">
+              <span className="font-mono text-lg font-bold text-[#7C5A00] tabular-nums">
                 {current.motor.plateNumber}
               </span>
               <StatusBadge status={current.status} />
@@ -204,22 +206,26 @@ export default function MekanikWorkbenchPage() {
 
             <div>
               <p className="font-heading text-sm font-bold text-[#111318]">
-                {current.motor.vehicleType} • {current.motor.customer.name}
+                {current.motor.vehicleType} · {current.motor.customer.name}
               </p>
-              <p className="text-xs text-[#6B7280] mt-0.5">
+              <p className="font-mono text-xs text-[#525866] tabular-nums mt-0.5">
                 Resi: {current.receiptNo}
               </p>
             </div>
 
-            <div className="space-y-1.5">
-              <label className="block text-xs font-bold text-[#111318]">
+            <div className="space-y-2">
+              <label
+                htmlFor={notesId}
+                className="block text-xs font-bold text-[#111318]"
+              >
                 Catatan Keluhan / Temuan Kerusakan:
               </label>
               <textarea
+                id={notesId}
                 rows={3}
                 value={damageDraft}
                 onChange={(e) => setDamageDraft(e.target.value)}
-                className="w-full p-2.5 rounded-xl bg-[#F3F4F6] border border-[#E5E7EB] text-xs text-[#111318]"
+                className="w-full p-3 rounded-md bg-[#F4F5F6] border border-[#737A87] text-base sm:text-xs text-[#111318]"
               />
               <Button variant="outline" size="sm" onClick={handleSaveNotes}>
                 Simpan Catatan
@@ -233,43 +239,53 @@ export default function MekanikWorkbenchPage() {
               {current.parts.map((p) => (
                 <div
                   key={p.id}
-                  className="flex items-center justify-between text-xs bg-[#F9FAFB] px-3 py-2 rounded-lg"
+                  className="flex items-center justify-between text-xs bg-[#F4F5F6] border border-[#D8DCE3] px-3 py-2 rounded-md"
                 >
-                  <span>
-                    • {p.nameSnapshot} ({p.qty}×)
+                  <span className="font-medium text-[#111318]">
+                    {p.nameSnapshot}{" "}
+                    <span className="font-mono tabular-nums">({p.qty}×)</span>
                   </span>
                   <button
                     type="button"
+                    aria-label={`Hapus ${p.nameSnapshot}`}
                     onClick={() => handleRemovePart(p.id)}
-                    className="text-[#B42318]"
+                    className="text-[#B42318] min-h-[36px] min-w-[36px] flex items-center justify-center cursor-pointer"
                   >
-                    <Trash2 className="w-3.5 h-3.5" />
+                    <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                   </button>
                 </div>
               ))}
-              <div className="flex gap-2">
-                <select
-                  value={addPartId}
-                  onChange={(e) => setAddPartId(e.target.value)}
-                  className="flex-1 h-9 px-2.5 rounded-lg border border-[#D1D5DB] text-xs bg-white"
-                >
-                  {availableParts.map((ap) => (
-                    <option key={ap.id} value={ap.id}>
-                      {ap.name} (Stok: {ap.qty})
-                    </option>
-                  ))}
-                </select>
+              <div className="flex gap-2 items-end">
+                <div className="flex-1 min-w-0">
+                  <label htmlFor={partSelectId} className="sr-only">
+                    Pilih Spare Part Cabang
+                  </label>
+                  <select
+                    id={partSelectId}
+                    value={addPartId}
+                    onChange={(e) => setAddPartId(e.target.value)}
+                    className="w-full min-h-[44px] px-2.5 rounded-md border border-[#737A87] text-base sm:text-xs bg-white"
+                  >
+                    {availableParts.map((ap) => (
+                      <option key={ap.id} value={ap.id}>
+                        {ap.name} (Stok: {ap.qty})
+                      </option>
+                    ))}
+                  </select>
+                </div>
                 <Button variant="outline" size="sm" onClick={handleAddPart}>
-                  <Plus className="w-3.5 h-3.5" /> Tambah
+                  <Plus className="w-3.5 h-3.5" aria-hidden="true" /> Tambah
                 </Button>
               </div>
               {errMsg && (
-                <p className="text-xs font-bold text-[#B42318]">{errMsg}</p>
+                <p role="alert" className="text-xs font-bold text-[#912018]">
+                  {errMsg}
+                </p>
               )}
             </div>
 
             <div className="pt-2 space-y-2">
-              <p className="text-[11px] font-bold uppercase text-[#856100]">
+              <p className="font-mono text-[11px] font-bold uppercase text-[#7C5A00]">
                 PERBARUI STATUS PENGERJAAN (5 TAHAP):
               </p>
               {current.status !== "QC" && current.status !== "SIAP_DIAMBIL" && (

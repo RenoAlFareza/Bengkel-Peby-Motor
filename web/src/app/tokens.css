@@ -1,0 +1,31 @@
+/* Precision Motorsport Workshop & Parts Showroom tokens — Bengkel Peby Motor Central */
+:root {
+  --bg-canvas: #101012;
+  --bg-surface: #16171B;
+  --bg-subtle: #1E2026;
+  --fg-primary: #F4F4F5;
+  --fg-secondary: #B8BCC6;
+  --fg-muted: #9A9FA9;
+  --border-hairline: #272A33;
+  --border-control: #646A76;
+  --accent: #E5C13B;
+  --accent-hover: #CFA924;
+  --accent-fg: #101012;
+  --whatsapp: #147236;
+  --whatsapp-hover: #115E2D;
+
+  --portal-canvas: #F4F5F6;
+  --portal-surface: #FFFFFF;
+  --portal-subtle: #ECEEF2;
+  --portal-ink: #111318;
+  --portal-secondary: #525866;
+  --portal-accent-ink: #7C5A00;
+  --portal-border: #D8DCE3;
+  --portal-border-control: #737A87;
+
+  --ease-out-quart: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 150ms;
+  --duration-base: 220ms;
+  --radius-control: 6px;
+  --radius-panel: 8px;
+}

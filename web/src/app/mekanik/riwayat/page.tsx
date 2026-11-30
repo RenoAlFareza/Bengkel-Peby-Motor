@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useId, useState } from "react";
 import { Search } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { formatDateId, formatRupiah } from "@/lib/format";
@@ -23,6 +23,7 @@ interface HistoryResult {
 }
 
 export default function MekanikRiwayatPlatPage() {
+  const plateInputId = useId();
   const [plate, setPlate] = useState("B 4821 KXY");
   const [result, setResult] = useState<HistoryResult | null>(null);
 
@@ -46,32 +47,44 @@ export default function MekanikRiwayatPlatPage() {
 
   return (
     <div className="space-y-4">
-      <div className="bg-[#121317] text-white px-5 pt-6 pb-5 space-y-1">
-        <p className="text-[11px] font-bold tracking-wider uppercase text-[#E5C13B]">
+      <div className="bg-[#101012] text-[#F4F4F5] px-5 pt-6 pb-5 space-y-1 border-b border-[#272A33]">
+        <p className="font-mono text-[11px] font-bold tracking-[0.06em] uppercase text-[#E5C13B]">
           RIWAYAT SERVIS KENDARAAN
         </p>
         <h1 className="font-heading text-2xl font-bold">
           Cek Rekam Plat Nomor
         </h1>
-        <p className="text-xs text-[#9CA3AF]">
+        <p className="text-xs text-[#9A9FA9]">
           Pencarian instan histori perbaikan, keluhan &amp; pergantian spare part
         </p>
       </div>
 
       <div className="px-4 space-y-3.5">
-        <form onSubmit={handleSubmit} className="flex gap-2">
-          <div className="relative flex-1">
-            <Search className="w-4 h-4 text-[#6B7280] absolute left-3 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              value={plate}
-              onChange={(e) => setPlate(e.target.value)}
-              className="w-full h-11 pl-9 pr-3 rounded-xl bg-white border border-[#D1D5DB] text-sm font-semibold uppercase"
-            />
+        <form onSubmit={handleSubmit} className="space-y-1.5">
+          <label
+            htmlFor={plateInputId}
+            className="block text-[11px] font-semibold text-[#525866]"
+          >
+            Nomor Plat Kendaraan
+          </label>
+          <div className="flex gap-2">
+            <div className="relative flex-1">
+              <Search
+                className="w-4 h-4 text-[#525866] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                aria-hidden="true"
+              />
+              <input
+                id={plateInputId}
+                type="text"
+                value={plate}
+                onChange={(e) => setPlate(e.target.value)}
+                className="w-full min-h-[44px] pl-9 pr-3 rounded-md bg-white border border-[#737A87] font-mono text-base sm:text-sm font-semibold uppercase"
+              />
+            </div>
+            <Button type="submit" variant="gold" size="lg">
+              Cari
+            </Button>
           </div>
-          <Button type="submit" variant="gold">
-            Cari
-          </Button>
         </form>
 
         <div className="flex flex-wrap gap-2">
@@ -83,10 +96,10 @@ export default function MekanikRiwayatPlatPage() {
                 setPlate(chip);
                 searchPlate(chip);
               }}
-              className={`px-3 py-1.5 rounded-full text-xs font-bold border cursor-pointer ${
+              className={`px-3.5 min-h-[44px] sm:min-h-9 rounded-md font-mono text-xs font-bold border transition-[background-color,color] duration-150 cursor-pointer ${
                 plate.toUpperCase() === chip
-                  ? "bg-[#111318] text-[#E5C13B] border-[#111318]"
-                  : "bg-white text-[#4B5563] border-[#D1D5DB]"
+                  ? "bg-[#101012] text-[#E5C13B] border-[#101012]"
+                  : "bg-white text-[#111318] border-[#737A87]"
               }`}
             >
               {chip}
@@ -95,46 +108,50 @@ export default function MekanikRiwayatPlatPage() {
         </div>
 
         {result && !result.found && (
-          <div className="rounded-2xl bg-[#EFF6FF] border border-[#93C5FD] p-6 text-center space-y-2">
-            <p className="font-heading text-base font-bold text-[#1D4ED8]">
+          <div className="rounded-lg bg-white border border-[#737A87] p-6 text-center space-y-2">
+            <p className="font-heading text-base font-bold text-[#111318]">
               {result.message || "Pelanggan baru, riwayat kosong"}
             </p>
-            <p className="text-xs text-[#1E40AF]">
-              Plat nomor {result.plateNumber} belum pernah tercatat servis di
-              sistem. Siap mencatat servis kunjungan pertama.
+            <p className="text-xs text-[#525866]">
+              Plat nomor{" "}
+              <span className="font-mono font-semibold">
+                {result.plateNumber}
+              </span>{" "}
+              belum pernah tercatat servis di sistem. Siap mencatat servis
+              kunjungan pertama.
             </p>
           </div>
         )}
 
         {result && result.found && result.motor && (
           <div className="space-y-3">
-            <div className="rounded-xl bg-[#FDF8E6] border border-[#E5C13B] p-4 space-y-1">
-              <div className="flex items-center justify-between">
-                <span className="font-heading text-lg font-bold text-[#856100]">
+            <div className="rounded-lg bg-[#FEF8E2] border border-[#D9B126] p-4 space-y-1">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-mono text-lg font-bold text-[#7C5A00] tabular-nums">
                   {result.plateNumber}
                 </span>
-                <span className="px-2.5 py-0.5 rounded-full bg-[#ECFDF5] text-[#047857] text-xs font-bold">
+                <span className="px-2.5 py-0.5 rounded-sm bg-[#ECFDF5] border border-[#147236]/40 text-[#14532D] font-mono text-xs font-bold tabular-nums">
                   {result.history.length}x Kunjungan
                 </span>
               </div>
               <p className="text-xs font-semibold text-[#111318]">
-                {result.motor.vehicleType} • {result.motor.customerName}
+                {result.motor.vehicleType} · {result.motor.customerName}
               </p>
             </div>
 
             {result.history.map((h) => (
               <div
                 key={h.id}
-                className="rounded-xl bg-white border border-[#E5E7EB] p-4 space-y-1 text-xs"
+                className="rounded-lg bg-white border border-[#D8DCE3] p-4 space-y-1 text-xs"
               >
-                <p className="font-bold text-[#856100]">
-                  {formatDateId(h.enteredAt)} • {h.branch.name}
+                <p className="font-mono font-bold text-[#7C5A00] tabular-nums">
+                  {formatDateId(h.enteredAt)} · {h.branch.name}
                 </p>
                 <p className="font-semibold text-[#111318]">
                   {h.damageNotes || h.complaint}
                 </p>
-                <p className="text-[#6B7280]">
-                  Mekanik: {h.mechanic?.fullName || "-"} •{" "}
+                <p className="font-mono text-[#525866] tabular-nums">
+                  Mekanik: {h.mechanic?.fullName || "-"} ·{" "}
                   {formatRupiah(h.totalCost)}
                 </p>
               </div>

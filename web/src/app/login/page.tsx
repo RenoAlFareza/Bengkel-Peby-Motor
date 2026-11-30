@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useId, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AlertCircle, ArrowLeft, Lock, User as UserIcon } from "lucide-react";
@@ -31,6 +31,10 @@ const DEMO_CREDS: Record<
 
 export default function LoginPage() {
   const router = useRouter();
+  const userInputId = useId();
+  const passInputId = useId();
+  const errBoxId = useId();
+
   const [roleTab, setRoleTab] = useState<DemoRole>("OWNER");
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -71,15 +75,14 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen grid lg:grid-cols-12">
-      {/* Left Brand Panel */}
-      <div className="lg:col-span-5 bg-[#121317] text-white p-8 sm:p-12 flex flex-col justify-between gap-10">
+    <div className="min-h-[100dvh] grid lg:grid-cols-12">
+      <div className="lg:col-span-5 bg-[#101012] text-[#F4F4F5] p-6 sm:p-12 flex flex-col justify-between gap-10 border-b lg:border-b-0 lg:border-r border-[#272A33]">
         <div>
           <Link
             href="/"
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#17191E] border border-[#2D313B] text-xs font-semibold text-[#D1D5DB] hover:border-[#E5C13B]"
+            className="inline-flex items-center gap-2 px-4 min-h-[44px] rounded-md bg-[#16171B] border border-[#646A76] text-xs font-semibold text-[#F4F4F5] hover:border-[#E5C13B] transition-[border-color] duration-150"
           >
-            <ArrowLeft className="w-3.5 h-3.5" /> Kembali ke Website Publik
+            <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" /> Kembali ke Website Publik
           </Link>
         </div>
 
@@ -87,21 +90,23 @@ export default function LoginPage() {
           <img
             src="/assets/brand/logo-central.webp"
             alt="Peby Motor Central"
-            className="h-20 w-auto object-contain rounded-lg"
+            width={180}
+            height={72}
+            className="h-18 w-auto object-contain rounded"
           />
-          <h1 className="font-display-italic text-3xl sm:text-4xl leading-tight text-white">
+          <h1 className="font-display-italic text-[clamp(2rem,1.6rem+2vw,2.75rem)] text-[#F4F4F5]">
             JUJUR ADALAH KESEDERHANAAN YANG PALING MEWAH
           </h1>
-          <p className="text-sm text-[#B4B9C5] leading-relaxed">
+          <p className="text-sm text-[#B8BCC6] leading-relaxed prose-measure">
             Portal Operasional Terpusat Peby Motor Central untuk Owner, Admin
             Cabang, dan Mekanik di seluruh 4 cabang Jabodetabek.
           </p>
-          <div className="flex flex-wrap gap-2">
+          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-px bg-[#272A33] border border-[#272A33] rounded-md overflow-hidden">
             {["1. Depok", "2. Jakarta Timur", "3. Pamulang", "4. Bekasi"].map(
               (c) => (
                 <span
                   key={c}
-                  className="px-3 py-1 rounded-full bg-[#17191E] border border-[#E5C13B]/40 text-xs font-semibold text-[#E5C13B]"
+                  className="bg-[#16171B] px-3 py-2 font-mono text-xs font-semibold text-[#E5C13B] tabular-nums"
                 >
                   {c}
                 </span>
@@ -110,16 +115,15 @@ export default function LoginPage() {
           </div>
         </div>
 
-        <p className="text-xs text-[#6B7280]">
-          #TuntasBerkualitas • Sistem Terintegrasi 4 Cabang
+        <p className="font-mono text-xs text-[#9A9FA9]">
+          #TuntasBerkualitas · Sistem Terintegrasi 4 Cabang
         </p>
       </div>
 
-      {/* Right Login Card */}
-      <div className="lg:col-span-7 bg-[#F4F5F7] flex items-center justify-center p-6 sm:p-12">
-        <div className="w-full max-w-md bg-white rounded-2xl border border-[#E5E7EB] shadow-xl p-8 space-y-6">
+      <div className="lg:col-span-7 bg-[#F4F5F6] flex items-center justify-center p-5 sm:p-12">
+        <div className="w-full max-w-md bg-white rounded-lg border border-[#D8DCE3] p-6 sm:p-8 space-y-6">
           <div>
-            <p className="text-[11px] font-bold tracking-wider uppercase text-[#856100]">
+            <p className="font-mono text-[11px] font-bold tracking-[0.08em] uppercase text-[#7C5A00]">
               MASUK PORTAL INTERNAL
             </p>
             <h2 className="font-heading text-2xl font-bold text-[#111318] mt-1">
@@ -127,75 +131,96 @@ export default function LoginPage() {
             </h2>
           </div>
 
-          {/* Role Tabs */}
-          <div>
-            <p className="text-xs font-medium text-[#4B5563] mb-2">
+          <fieldset>
+            <legend className="block text-xs font-semibold text-[#525866] mb-2">
               Pilih Peran Akses
-            </p>
-            <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-[#F3F4F6]">
+            </legend>
+            <div className="grid grid-cols-3 gap-1 p-1 rounded-md bg-[#ECEEF2] border border-[#D8DCE3]">
               {(["OWNER", "ADMIN", "MEKANIK"] as const).map((r) => (
                 <button
                   key={r}
                   type="button"
                   onClick={() => setRoleTab(r)}
-                  className={`py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                  className={`min-h-[44px] sm:min-h-9 rounded-sm text-xs font-semibold transition-[background-color,color] duration-150 cursor-pointer ${
                     roleTab === r
-                      ? "bg-white text-[#111318] shadow-xs"
-                      : "text-[#6B7280] hover:text-[#111318]"
+                      ? "bg-[#101012] text-[#E5C13B]"
+                      : "text-[#525866] hover:text-[#111318]"
                   }`}
                 >
                   {DEMO_CREDS[r].label}
                 </button>
               ))}
             </div>
-          </div>
+          </fieldset>
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-xs font-medium text-[#4B5563] mb-1.5">
+              <label
+                htmlFor={userInputId}
+                className="block text-xs font-semibold text-[#111318] mb-1.5"
+              >
                 Username / ID Pegawai
               </label>
               <div className="relative">
-                <UserIcon className="w-4 h-4 text-[#9CA3AF] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <UserIcon
+                  className="w-4 h-4 text-[#525866] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                  aria-hidden="true"
+                />
                 <input
+                  id={userInputId}
                   type="text"
                   required
                   value={username}
+                  aria-invalid={!!errorMsg}
+                  aria-describedby={errorMsg ? errBoxId : undefined}
                   onChange={(e) => setUsername(e.target.value)}
                   placeholder="cth: owner.pebymotor"
-                  className={`w-full h-11 pl-10 pr-4 rounded-lg border text-sm text-[#111318] focus:outline-none ${
+                  className={`w-full min-h-[44px] pl-10 pr-4 rounded-md border text-base sm:text-sm font-mono text-[#111318] focus:border-[#7C5A00] ${
                     errorMsg
                       ? "bg-[#FEF2F2] border-[#B42318]"
-                      : "bg-white border-[#D1D5DB] focus:border-[#E5C13B]"
+                      : "bg-white border-[#737A87]"
                   }`}
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-[#4B5563] mb-1.5">
+              <label
+                htmlFor={passInputId}
+                className="block text-xs font-semibold text-[#111318] mb-1.5"
+              >
                 Kata Sandi
               </label>
               <div className="relative">
-                <Lock className="w-4 h-4 text-[#9CA3AF] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <Lock
+                  className="w-4 h-4 text-[#525866] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                  aria-hidden="true"
+                />
                 <input
+                  id={passInputId}
                   type="password"
                   required
                   value={password}
+                  aria-invalid={!!errorMsg}
+                  aria-describedby={errorMsg ? errBoxId : undefined}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className={`w-full h-11 pl-10 pr-4 rounded-lg border text-sm text-[#111318] focus:outline-none ${
+                  className={`w-full min-h-[44px] pl-10 pr-4 rounded-md border text-base sm:text-sm text-[#111318] focus:border-[#7C5A00] ${
                     errorMsg
                       ? "bg-[#FEF2F2] border-[#B42318]"
-                      : "bg-white border-[#D1D5DB] focus:border-[#E5C13B]"
+                      : "bg-white border-[#737A87]"
                   }`}
                 />
               </div>
             </div>
 
             {errorMsg && (
-              <div className="rounded-lg bg-[#FEF2F2] border border-[#F87171] px-3.5 py-2.5 flex items-center gap-2.5 text-xs font-medium text-[#B42318]">
-                <AlertCircle className="w-4 h-4 shrink-0" />
+              <div
+                id={errBoxId}
+                role="alert"
+                className="rounded-md bg-[#FEF2F2] border border-[#B42318] px-3.5 py-2.5 flex items-center gap-2.5 text-xs font-semibold text-[#912018]"
+              >
+                <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span>{errorMsg}</span>
               </div>
             )}
@@ -213,10 +238,9 @@ export default function LoginPage() {
             </Button>
           </form>
 
-          {/* 3 Quick-Fill Demo Account Buttons for Sidang / Presentation */}
-          <div className="pt-4 border-t border-[#E5E7EB] space-y-2.5">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-[#6B7280]">
-              Isi Cepat Akun Demo (Presentasi / Uji Coba):
+          <div className="pt-4 border-t border-[#D8DCE3] space-y-2.5">
+            <p className="font-mono text-[11px] font-bold uppercase tracking-[0.06em] text-[#525866]">
+              Isi Cepat Akun Demo:
             </p>
             <div className="grid grid-cols-3 gap-2">
               <Button
@@ -243,11 +267,11 @@ export default function LoginPage() {
             </div>
           </div>
 
-          <div className="flex items-center justify-between text-xs pt-1">
-            <span className="text-[#6B7280]">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs pt-1">
+            <span className="text-[#525866]">
               Lupa kata sandi? Hubungi IT Pusat
             </span>
-            <span className="font-semibold text-[#856100]">
+            <span className="font-mono font-semibold text-[#7C5A00]">
               SSO 4 Cabang Aktif
             </span>
           </div>

@@ -19,12 +19,16 @@ export default function MekanikLayout({
   ];
 
   return (
-    <div className="min-h-screen bg-[#E5E7EB] flex justify-center">
-      <div className="w-full max-w-md min-h-screen bg-[#F4F5F7] flex flex-col justify-between shadow-2xl">
-        <div className="flex-1 pb-20">{children}</div>
+    <div className="min-h-[100dvh] bg-[#ECEEF2] flex justify-center">
+      <div className="w-full max-w-md min-h-[100dvh] bg-[#F4F5F6] flex flex-col justify-between border-x border-[#D8DCE3]">
+        <div className="flex-1 pb-[calc(4.75rem+env(safe-area-inset-bottom))]">
+          {children}
+        </div>
 
-        {/* Sticky Bottom Navigation */}
-        <nav className="fixed bottom-0 w-full max-w-md bg-white border-t border-[#E5E7EB] h-16 grid grid-cols-3 z-40">
+        <nav
+          aria-label="Navigasi Mekanik"
+          className="fixed bottom-0 w-full max-w-md bg-white border-t border-[#D8DCE3] pb-[env(safe-area-inset-bottom)] grid grid-cols-3 z-40"
+        >
           {tabs.map((tb) => {
             const active = tb.exact
               ? pathname === tb.href
@@ -34,11 +38,13 @@ export default function MekanikLayout({
               <Link
                 key={tb.href}
                 href={tb.href}
-                className={`flex flex-col items-center justify-center gap-1 text-[11px] font-semibold ${
-                  active ? "text-[#856100]" : "text-[#6B7280]"
+                className={`flex flex-col items-center justify-center gap-1 min-h-16 text-[11px] font-semibold transition-colors duration-150 ${
+                  active
+                    ? "text-[#7C5A00] bg-[#FEF8E2]/60"
+                    : "text-[#525866] hover:text-[#111318]"
                 }`}
               >
-                <Icon className="w-4 h-4" />
+                <Icon className="w-4 h-4" aria-hidden="true" />
                 <span>{tb.label}</span>
               </Link>
             );

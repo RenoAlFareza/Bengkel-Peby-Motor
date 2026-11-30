@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useId, useState } from "react";
 import { AlertTriangle, Minus, Plus, Printer, Search, X } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
@@ -33,6 +33,10 @@ interface ReceiptData {
 }
 
 export default function AdminKasirPosPage() {
+  const searchId = useId();
+  const custNameId = useId();
+  const cashInputId = useId();
+
   const [parts, setParts] = useState<PosPart[]>([]);
   const [q, setQ] = useState("");
   const [cart, setCart] = useState<CartItem[]>([]);
@@ -133,46 +137,59 @@ export default function AdminKasirPosPage() {
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="font-heading text-2xl font-bold">
+        <h1 className="font-heading text-2xl font-bold text-[#111318]">
           Kasir POS — Penjualan Spare Part
         </h1>
-        <p className="text-sm text-[#6B7280]">
+        <p className="text-sm text-[#525866]">
           Pilih produk untuk masuk ke keranjang kasir. Stok cabang otomatis
           terpotong setelah nota lunas tersimpan.
         </p>
       </div>
 
       <div className="grid lg:grid-cols-12 gap-5 items-start">
-        {/* Left Catalog */}
-        <div className="lg:col-span-8 space-y-4">
-          <div className="relative">
-            <Search className="w-4 h-4 text-[#9CA3AF] absolute left-3.5 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-              placeholder="Cari kode SKU / nama spare part..."
-              className="w-full h-11 pl-10 pr-4 rounded-xl bg-white border border-[#E5E7EB] text-sm"
-            />
+        <div className="lg:col-span-8 min-w-0 space-y-4">
+          <div>
+            <label
+              htmlFor={searchId}
+              className="block text-[11px] font-semibold text-[#525866] mb-1"
+            >
+              Cari Produk / Kode SKU
+            </label>
+            <div className="relative">
+              <Search
+                className="w-4 h-4 text-[#525866] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                aria-hidden="true"
+              />
+              <input
+                id={searchId}
+                type="text"
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+                placeholder="Cari kode SKU / nama spare part..."
+                className="w-full min-h-[44px] pl-10 pr-4 rounded-md bg-white border border-[#737A87] text-base sm:text-sm"
+              />
+            </div>
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3.5">
             {filtered.map((p) => (
               <div
                 key={p.id}
-                className="rounded-xl bg-white border border-[#E5E7EB] p-3 flex flex-col justify-between gap-2.5"
+                className="rounded-lg bg-white border border-[#D8DCE3] p-3 flex flex-col justify-between gap-2.5"
               >
                 <img
                   src={p.imageUrl}
                   alt={p.name}
-                  className="w-full aspect-square rounded-lg object-cover border border-[#F3F4F6]"
+                  width={180}
+                  height={180}
+                  className="w-full aspect-square rounded-md object-cover border border-[#ECEEF2] block"
                 />
                 <div>
                   <p className="text-xs font-semibold text-[#111318] line-clamp-2">
                     {p.name}
                   </p>
-                  <p className="text-[11px] font-bold text-[#856100] mt-1">
-                    {formatRupiah(p.price)} • Stok: {p.branchQty}
+                  <p className="font-mono text-[11px] font-bold text-[#7C5A00] tabular-nums mt-1">
+                    {formatRupiah(p.price)} · Stok: {p.branchQty}
                   </p>
                 </div>
                 <Button
@@ -189,81 +206,101 @@ export default function AdminKasirPosPage() {
           </div>
         </div>
 
-        {/* Right Cart */}
-        <div className="lg:col-span-4 rounded-2xl bg-white border border-[#E5E7EB] p-5 space-y-4 sticky top-20">
+        <div className="lg:col-span-4 rounded-lg bg-white border border-[#D8DCE3] p-5 space-y-4 sticky top-20">
           <div className="flex items-center justify-between">
-            <h2 className="font-heading text-lg font-bold">Keranjang Kasir</h2>
-            <span className="text-xs font-bold text-[#856100]">
+            <h2 className="font-heading text-lg font-bold text-[#111318]">
+              Keranjang Kasir
+            </h2>
+            <span className="font-mono text-xs font-bold text-[#7C5A00] tabular-nums">
               {cart.length} Item
             </span>
           </div>
 
-          <input
-            type="text"
-            value={customerName}
-            onChange={(e) => setCustomerName(e.target.value)}
-            placeholder="Nama Customer"
-            className="w-full h-9 px-3 rounded-lg border border-[#D1D5DB] text-xs"
-          />
+          <div>
+            <label
+              htmlFor={custNameId}
+              className="block text-[11px] font-semibold text-[#525866] mb-1"
+            >
+              Nama Customer
+            </label>
+            <input
+              id={custNameId}
+              type="text"
+              value={customerName}
+              onChange={(e) => setCustomerName(e.target.value)}
+              placeholder="Nama Customer"
+              className="w-full min-h-[44px] sm:min-h-9 px-3 rounded-md border border-[#737A87] text-base sm:text-xs"
+            />
+          </div>
 
-          <div className="space-y-3 max-h-64 overflow-y-auto divide-y divide-[#F3F4F6]">
+          <div className="space-y-3 max-h-64 overflow-y-auto divide-y divide-[#ECEEF2]">
             {cart.length === 0 ? (
-              <p className="text-xs text-[#6B7280] py-6 text-center">
+              <p className="text-xs text-[#525866] py-6 text-center">
                 Belum ada barang di keranjang.
               </p>
             ) : (
               cart.map((it) => (
-                <div key={it.part.id} className="pt-2.5 flex items-center justify-between gap-2">
+                <div
+                  key={it.part.id}
+                  className="pt-2.5 flex items-center justify-between gap-2"
+                >
                   <div className="min-w-0 flex-1">
-                    <p className="text-xs font-semibold truncate">{it.part.name}</p>
-                    <p className="text-[11px] text-[#6B7280]">
+                    <p className="text-xs font-semibold truncate text-[#111318]">
+                      {it.part.name}
+                    </p>
+                    <p className="font-mono text-[11px] text-[#525866] tabular-nums">
                       @ {formatRupiah(it.part.price)}
                     </p>
                   </div>
-                  <div className="flex items-center gap-1.5">
+                  <div className="flex items-center gap-1">
                     <button
                       type="button"
+                      aria-label={`Kurangi jumlah ${it.part.name}`}
                       onClick={() => updateCartQty(it.part.id, -1)}
-                      className="w-6 h-6 rounded bg-[#F3F4F6] flex items-center justify-center cursor-pointer"
+                      className="min-w-[36px] min-h-[36px] rounded-md bg-[#ECEEF2] text-[#111318] flex items-center justify-center cursor-pointer"
                     >
-                      <Minus className="w-3 h-3" />
+                      <Minus className="w-3 h-3" aria-hidden="true" />
                     </button>
-                    <span className="text-xs font-bold w-5 text-center">
+                    <span className="font-mono text-xs font-bold w-6 text-center tabular-nums">
                       {it.qty}
                     </span>
                     <button
                       type="button"
+                      aria-label={`Tambah jumlah ${it.part.name}`}
                       onClick={() => updateCartQty(it.part.id, 1)}
-                      className="w-6 h-6 rounded bg-[#F3F4F6] flex items-center justify-center cursor-pointer"
+                      className="min-w-[36px] min-h-[36px] rounded-md bg-[#ECEEF2] text-[#111318] flex items-center justify-center cursor-pointer"
                     >
-                      <Plus className="w-3 h-3" />
+                      <Plus className="w-3 h-3" aria-hidden="true" />
                     </button>
                   </div>
-                  <span className="text-xs font-bold w-20 text-right">
+                  <span className="font-mono text-xs font-bold w-20 text-right tabular-nums">
                     {formatRupiah(it.part.price * it.qty)}
                   </span>
                   <button
                     type="button"
+                    aria-label={`Hapus ${it.part.name} dari keranjang`}
                     onClick={() => updateCartQty(it.part.id, -it.qty)}
-                    className="text-[#B42318] p-1 cursor-pointer"
+                    className="text-[#B42318] min-w-[36px] min-h-[36px] flex items-center justify-center cursor-pointer"
                   >
-                    <X className="w-3.5 h-3.5" />
+                    <X className="w-3.5 h-3.5" aria-hidden="true" />
                   </button>
                 </div>
               ))
             )}
           </div>
 
-          <div className="pt-3 border-t border-[#E5E7EB] space-y-2 text-xs">
+          <div className="pt-3 border-t border-[#D8DCE3] space-y-2 text-xs">
             <div className="flex justify-between">
-              <span className="text-[#6B7280]">Subtotal</span>
-              <span className="font-semibold">{formatRupiah(subtotal)}</span>
+              <span className="text-[#525866]">Subtotal</span>
+              <span className="font-mono font-semibold tabular-nums">
+                {formatRupiah(subtotal)}
+              </span>
             </div>
             <div className="flex justify-between items-center pt-1">
-              <span className="font-heading text-sm font-bold">
+              <span className="font-heading text-sm font-bold text-[#111318]">
                 Grand Total (Auto Hitung)
               </span>
-              <span className="font-heading text-xl font-bold text-[#856100]">
+              <span className="font-mono text-xl font-bold text-[#7C5A00] tabular-nums">
                 {formatRupiah(subtotal)}
               </span>
             </div>
@@ -275,10 +312,10 @@ export default function AdminKasirPosPage() {
                 key={m}
                 type="button"
                 onClick={() => setPaymentMethod(m)}
-                className={`h-9 rounded-lg text-xs font-bold border cursor-pointer ${
+                className={`min-h-[44px] sm:min-h-9 rounded-md font-mono text-xs font-bold border transition-[background-color,color] duration-150 cursor-pointer ${
                   paymentMethod === m
-                    ? "bg-[#111318] text-white border-[#111318]"
-                    : "bg-white text-[#4B5563] border-[#D1D5DB]"
+                    ? "bg-[#101012] text-[#E5C13B] border-[#101012]"
+                    : "bg-white text-[#111318] border-[#737A87]"
                 }`}
               >
                 {m}
@@ -289,18 +326,24 @@ export default function AdminKasirPosPage() {
           {paymentMethod === "TUNAI" && (
             <div className="grid grid-cols-2 gap-2.5 text-xs">
               <div>
-                <label className="block text-[#6B7280] mb-1">Uang Diterima</label>
+                <label
+                  htmlFor={cashInputId}
+                  className="block text-[#525866] mb-1"
+                >
+                  Uang Diterima
+                </label>
                 <input
+                  id={cashInputId}
                   type="number"
                   value={cashReceived}
                   onChange={(e) => setCashReceived(e.target.value)}
                   placeholder={String(subtotal)}
-                  className="w-full h-9 px-2.5 rounded-lg border border-[#D1D5DB] font-bold"
+                  className="w-full min-h-[44px] sm:min-h-9 px-2.5 rounded-md border border-[#737A87] font-mono text-base sm:text-xs font-bold tabular-nums"
                 />
               </div>
               <div>
-                <label className="block text-[#6B7280] mb-1">Kembalian</label>
-                <div className="h-9 px-2.5 rounded-lg bg-[#F9FAFB] border border-[#E5E7EB] flex items-center font-bold">
+                <span className="block text-[#525866] mb-1">Kembalian</span>
+                <div className="min-h-[44px] sm:min-h-9 px-2.5 rounded-md bg-[#F4F5F6] border border-[#D8DCE3] flex items-center font-mono font-bold tabular-nums">
                   {formatRupiah(changeAmount)}
                 </div>
               </div>
@@ -308,8 +351,12 @@ export default function AdminKasirPosPage() {
           )}
 
           {errorMsg && (
-            <p className="text-xs font-bold text-[#B42318] flex items-center gap-1.5">
-              <AlertTriangle className="w-4 h-4" /> {errorMsg}
+            <p
+              role="alert"
+              className="text-xs font-bold text-[#912018] flex items-center gap-1.5"
+            >
+              <AlertTriangle className="w-4 h-4 shrink-0" aria-hidden="true" />{" "}
+              {errorMsg}
             </p>
           )}
 
@@ -322,53 +369,52 @@ export default function AdminKasirPosPage() {
           >
             Selesaikan Transaksi &amp; Cetak Nota
           </Button>
-          <p className="text-[11px] text-[#047857]">
+          <p className="text-[11px] font-medium text-[#14532D]">
             Stok cabang otomatis terpotong setelah transaksi selesai disimpan.
           </p>
         </div>
       </div>
 
-      {/* Modal Struk Nota Lunas (Thermal 58/80mm Ready) */}
       <Modal
         open={!!receipt}
         onClose={() => setReceipt(null)}
-        eyebrow="✓ TRANSAKSI BERHASIL & STOK TERPOTONG"
+        eyebrow="TRANSAKSI BERHASIL · STOK TERPOTONG"
         title={receipt ? `Struk Nota ${receipt.invoiceNo}` : ""}
         borderAccent="success"
       >
         {receipt && (
           <div className="space-y-4">
-            <div className="thermal-receipt rounded-xl bg-[#F3F4F6] p-4 font-mono text-xs space-y-1.5 text-[#111318]">
+            <div className="thermal-receipt rounded-md bg-[#F4F5F6] border border-[#D8DCE3] p-4 font-mono text-xs space-y-1.5 text-[#111318]">
               <p className="font-bold">{receipt.branch.name}</p>
               <p>{receipt.branch.address}</p>
-              <p>
-                {formatDateTimeId(receipt.createdAt)} • Kasir:{" "}
+              <p className="tabular-nums">
+                {formatDateTimeId(receipt.createdAt)} · Kasir:{" "}
                 {receipt.cashier.fullName}
               </p>
               <p>Metode Bayar: {receipt.paymentMethod} (LUNAS)</p>
-              <div className="border-t border-dashed border-[#9CA3AF] my-2" />
+              <div className="border-t border-dashed border-[#737A87] my-2" />
               {receipt.items.map((it) => (
-                <div key={it.id} className="flex justify-between gap-2">
+                <div key={it.id} className="flex justify-between gap-2 tabular-nums">
                   <span>
                     {it.qty}× {it.nameSnapshot}
                   </span>
                   <span>{formatRupiah(it.lineTotal)}</span>
                 </div>
               ))}
-              <div className="border-t border-dashed border-[#9CA3AF] my-2" />
-              <div className="flex justify-between font-bold text-sm">
+              <div className="border-t border-dashed border-[#737A87] my-2" />
+              <div className="flex justify-between font-bold text-sm tabular-nums">
                 <span>GRAND TOTAL</span>
                 <span>{formatRupiah(receipt.grandTotal)}</span>
               </div>
-              <div className="flex justify-between">
+              <div className="flex justify-between tabular-nums">
                 <span>Kembalian</span>
                 <span>{formatRupiah(receipt.changeAmount)}</span>
               </div>
-              <p className="text-center pt-2">Terima kasih • #TuntasBerkualitas</p>
+              <p className="text-center pt-2">Terima kasih · #TuntasBerkualitas</p>
             </div>
             <div className="flex gap-3 no-print">
               <Button variant="dark" fullWidth onClick={() => window.print()}>
-                <Printer className="w-4 h-4" /> Cetak Struk Thermal
+                <Printer className="w-4 h-4" aria-hidden="true" /> Cetak Struk Thermal
               </Button>
               <Button variant="gold" fullWidth onClick={() => setReceipt(null)}>
                 Selesai / Tutup

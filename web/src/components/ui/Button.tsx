@@ -10,22 +10,22 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const VARIANT_CLASSES: Record<Variant, string> = {
-  gold: "bg-[#E5C13B] text-[#111318] hover:bg-[#C9A227] active:bg-[#A88414] focus-visible:ring-2 focus-visible:ring-[#856100] disabled:bg-[#F3F4F6] disabled:text-[#9CA3AF]",
-  dark: "bg-[#111318] text-white hover:bg-[#272B35] active:bg-[#0A0B0E] focus-visible:ring-2 focus-visible:ring-[#E5C13B] disabled:bg-[#E5E7EB] disabled:text-[#9CA3AF]",
+  gold: "bg-[#E5C13B] text-[#101012] hover:bg-[#CFA924] active:bg-[#B89217] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7C5A00] disabled:bg-[#E4E6EC] disabled:text-[#6B7280]",
+  dark: "bg-[#16171B] text-[#F4F4F5] hover:bg-[#24262E] active:bg-[#101012] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E5C13B] disabled:bg-[#E4E6EC] disabled:text-[#6B7280]",
   outline:
-    "bg-white text-[#111318] border border-[#D1D5DB] hover:bg-[#F9FAFB] active:bg-[#F3F4F6] focus-visible:ring-2 focus-visible:ring-[#E5C13B] disabled:bg-[#F9FAFB] disabled:text-[#D1D5DB]",
+    "bg-white text-[#111318] border border-[#737A87] hover:bg-[#F4F5F6] active:bg-[#ECEEF2] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7C5A00] disabled:bg-[#F4F5F6] disabled:text-[#737A87]",
   danger:
-    "bg-[#B42318] text-white hover:bg-[#912018] active:bg-[#7A1B14] focus-visible:ring-2 focus-visible:ring-[#FCA5A5] disabled:bg-[#FEE2E2] disabled:text-[#FCA5A5]",
+    "bg-[#B42318] text-white hover:bg-[#912018] active:bg-[#7A1B14] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B42318] disabled:bg-[#FEE2E2] disabled:text-[#912018]",
   whatsapp:
-    "bg-[#16A34A] text-white hover:bg-[#15803D] active:bg-[#166534] focus-visible:ring-2 focus-visible:ring-[#86EFAC] disabled:bg-[#DCFCE7] disabled:text-[#86EFAC]",
+    "bg-[#147236] text-white hover:bg-[#115E2D] active:bg-[#0D4A23] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E5C13B] disabled:bg-[#DCFCE7] disabled:text-[#147236]",
   ghost:
-    "bg-transparent text-[#4B5563] hover:bg-[#F3F4F6] active:bg-[#E5E7EB] disabled:text-[#9CA3AF]",
+    "bg-transparent text-[#374151] hover:bg-[#ECEEF2] active:bg-[#D8DCE3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7C5A00] disabled:text-[#737A87]",
 };
 
 const SIZE_CLASSES: Record<Size, string> = {
-  sm: "h-8 px-3 text-xs rounded-md",
-  md: "h-10 px-4 text-sm rounded-lg",
-  lg: "h-11 px-5 text-sm rounded-[10px]",
+  sm: "min-h-[44px] sm:min-h-9 px-3.5 text-xs rounded-md",
+  md: "min-h-[44px] sm:min-h-10 px-4 text-sm rounded-md",
+  lg: "min-h-[44px] px-5 text-sm rounded-md",
 };
 
 export function Button({
@@ -40,7 +40,7 @@ export function Button({
   return (
     <button
       type={type}
-      className={`inline-flex items-center justify-center gap-2 font-semibold transition-colors cursor-pointer disabled:cursor-not-allowed outline-none ${VARIANT_CLASSES[variant]} ${SIZE_CLASSES[size]} ${
+      className={`inline-flex items-center justify-center gap-2 font-semibold transition-[background-color,border-color,color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] active:translate-y-px cursor-pointer disabled:cursor-not-allowed disabled:active:translate-y-0 ${VARIANT_CLASSES[variant]} ${SIZE_CLASSES[size]} ${
         fullWidth ? "w-full" : ""
       } ${className}`}
       {...props}

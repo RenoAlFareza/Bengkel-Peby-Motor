@@ -1,5 +1,10 @@
 import type { Metadata } from "next";
-import { Barlow_Condensed, Plus_Jakarta_Sans, Inter } from "next/font/google";
+import {
+  Barlow_Condensed,
+  Plus_Jakarta_Sans,
+  Inter,
+  JetBrains_Mono,
+} from "next/font/google";
 import "./globals.css";
 
 const barlowCondensed = Barlow_Condensed({
@@ -21,6 +26,12 @@ const inter = Inter({
   subsets: ["latin"],
 });
 
+const jetbrainsMono = JetBrains_Mono({
+  variable: "--font-mono",
+  weight: ["400", "500", "600", "700"],
+  subsets: ["latin"],
+});
+
 export const metadata: Metadata = {
   title: "Bengkel Peby Motor Central — #TuntasBerkualitas • 4 Cabang Jabodetabek",
   description:
@@ -35,7 +46,7 @@ export default function RootLayout({
   return (
     <html lang="id">
       <body
-        className={`${barlowCondensed.variable} ${plusJakarta.variable} ${inter.variable} font-sans antialiased`}
+        className={`${barlowCondensed.variable} ${plusJakarta.variable} ${inter.variable} ${jetbrainsMono.variable} font-sans antialiased`}
       >
         {children}
       </body>
